@@ -158,7 +158,13 @@
         emailForm.hidden = true;
         emailSuccessBanner.hidden = false;
         requestAnimationFrame(() => emailSuccessBanner.classList.add("is-visible"));
-        window.location.href = mailto;
+        const mailtoLink = document.createElement("a");
+        mailtoLink.href = mailto;
+        mailtoLink.target = "_blank";
+        mailtoLink.rel = "noopener noreferrer";
+        document.body.append(mailtoLink);
+        mailtoLink.click();
+        mailtoLink.remove();
       });
 
       function resetEmailFlow() {
