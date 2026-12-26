@@ -1,7 +1,7 @@
 const tracks = [
-  { title: "Movin’ & Groovin’", src: "/public/audio/movin-and-groovin.mp3" },
-  { title: "409 — PreClean", src: "/public/audio/409-preclean-dj-extended-mix.mp3" },
-  { title: "Beach Holiday Nights", src: "/public/audio/beach-holiday-nights.mp3" },
+  { title: "Movin’ & Groovin’", src: "./public/audio/movin-and-groovin.mp3" },
+  { title: "409 — PreClean", src: "./public/audio/409-preclean-dj-extended-mix.mp3" },
+  { title: "Beach Holiday Nights", src: "./public/audio/beach-holiday-nights.mp3" },
 ];
 
 const audio = document.querySelector("#audio-player");
