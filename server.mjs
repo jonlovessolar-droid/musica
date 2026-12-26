@@ -1,8 +1,9 @@
 import { createReadStream } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { createServer } from "node:http";
-import { extname, resolve, sep } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getAudioTracks } from "./scripts/audio-catalog.mjs";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT ?? 3000);
@@ -29,6 +30,24 @@ const server = createServer(async (request, response) => {
     pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
   } catch {
     response.writeHead(400).end("Bad request");
+    return;
+  }
+
+  if (pathname === "/public/audio/manifest.json") {
+    try {
+      const tracks = await getAudioTracks(join(root, "public", "audio"));
+      const manifest = JSON.stringify(tracks);
+      response.writeHead(200, {
+        "Cache-Control": "no-store",
+        "Content-Length": Buffer.byteLength(manifest),
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+      });
+      response.end(request.method === "HEAD" ? undefined : manifest);
+    } catch (error) {
+      console.error("Unable to refresh the audio manifest:", error);
+      response.writeHead(500).end("Unable to refresh the audio manifest");
+    }
     return;
   }
 

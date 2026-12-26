@@ -116,6 +116,7 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
 .section-note { max-width: 320px; margin: 0 0 5px; color: var(--muted); font-size: 13px; line-height: 1.65; }
 .track-layout { display: grid; grid-template-columns: minmax(0, 1fr) 315px; gap: 23px; align-items: stretch; }
 .track-list { display: flex; flex-direction: column; gap: 10px; }
+.track-loading { margin: 0; padding: 22px 18px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 10px var(--mono); letter-spacing: .05em; }
 .track-card { display: grid; grid-template-columns: 32px 72px minmax(0,1fr) 42px; gap: 17px; align-items: center; min-height: 104px; padding: 14px 18px; border: 1px solid var(--line); background: var(--panel); transition: border-color .2s, background .2s; }
 .track-card:hover, .track-card.is-playing { border-color: rgba(18,200,183,.65); background: #121b20; }
 .track-number { color: #647276; font: 10px var(--mono); }
