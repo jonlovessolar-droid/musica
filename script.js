@@ -18,7 +18,6 @@ const mainPlayButton = document.querySelector("#main-play");
 const miniPlayButton = document.querySelector("#mini-play");
 const miniNextButton = document.querySelector("#mini-next");
 const miniModeButton = document.querySelector("#mini-mode");
-const miniModeLabel = document.querySelector("#mini-mode-label");
 const miniMuteButton = document.querySelector("#mini-mute");
 const miniMuteLabel = document.querySelector("#mini-mute-label");
 const muteButton = document.querySelector("#mute-button");
@@ -64,8 +63,8 @@ function updateMuteState() {
 
 function updatePlaybackMode() {
   miniModeButton.setAttribute("aria-pressed", String(shuffleMode));
+  miniModeButton.setAttribute("aria-label", `Playback mode: ${shuffleMode ? "shuffle" : "sequential"}`);
   miniModeButton.title = shuffleMode ? "Shuffle playback" : "Sequential playback";
-  miniModeLabel.textContent = shuffleMode ? "SHUF" : "SEQ";
   if (selectedTrack >= 0) {
     miniTrackPosition.textContent = `track ${selectedTrack + 1} of ${tracks.length} · ${shuffleMode ? "shuffle" : "sequential"}`;
   }
