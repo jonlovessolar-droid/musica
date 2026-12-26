@@ -20,3 +20,7 @@ Open [http://localhost:3000](http://localhost:3000). Set `PORT` to use a differe
 - The brand logo is at `public/images/digital-jon-logo.png`; the teal and gold accents are CSS custom properties in `styles.css`.
 
 The site is static and can also be hosted by any static-file host. `server.mjs` provides a small Node.js server for local preview.
+
+## GitHub Pages
+
+The GitHub Actions workflow deploys the repository root to Pages whenever changes are pushed to `main`. Relative asset paths keep the site and previews working at the repository Pages URL.
