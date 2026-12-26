@@ -2,21 +2,29 @@ const tracks = [
   { title: "Movin’ & Groovin’", src: "./public/audio/movin-and-groovin.mp3" },
   { title: "409 — PreClean", src: "./public/audio/409-preclean-dj-extended-mix.mp3" },
   { title: "Beach Holiday Nights", src: "./public/audio/beach-holiday-nights.mp3" },
-];
+].sort((a, b) => a.src.localeCompare(b.src, "en", { numeric: true, sensitivity: "base" }));
 
 const audio = document.querySelector("#audio-player");
 const trackButtons = [...document.querySelectorAll("[data-track]")];
 const panel = document.querySelector(".player-panel");
+const miniPlayer = document.querySelector(".mini-player");
 const nowPlaying = document.querySelector("#now-playing");
+const miniTrackTitle = document.querySelector("#mini-track-title");
+const miniTrackPosition = document.querySelector("#mini-track-position");
 const currentTime = document.querySelector("#current-time");
 const duration = document.querySelector("#duration");
 const seekSlider = document.querySelector("#seek-slider");
 const mainPlayButton = document.querySelector("#main-play");
+const miniPlayButton = document.querySelector("#mini-play");
+const miniNextButton = document.querySelector("#mini-next");
+const miniMuteButton = document.querySelector("#mini-mute");
+const miniMuteLabel = document.querySelector("#mini-mute-label");
 const muteButton = document.querySelector("#mute-button");
 const muteLabel = document.querySelector("#mute-label");
 const status = document.querySelector("#player-status");
 let selectedTrack = -1;
 let seeking = false;
+audio.muted = true;
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds)) return "0:00";
@@ -28,8 +36,11 @@ function formatTime(seconds) {
 function updatePlaybackState() {
   const playing = !audio.paused && !audio.ended;
   panel.classList.toggle("is-playing", playing);
+  miniPlayer.classList.toggle("is-playing", playing);
   mainPlayButton.setAttribute("aria-label", playing ? "Pause preview" : "Play preview");
   mainPlayButton.querySelector("span").textContent = playing ? "Ⅱ" : "▶";
+  miniPlayButton.setAttribute("aria-label", playing ? "Pause playlist" : "Play playlist");
+  miniPlayButton.querySelector("span").textContent = playing ? "Ⅱ" : "▶";
   trackButtons.forEach((button, index) => {
     const isSelected = index === selectedTrack;
     button.classList.toggle("is-playing", isSelected && playing);
@@ -37,6 +48,14 @@ function updatePlaybackState() {
     button.setAttribute("aria-label", `${isSelected && playing ? "Pause" : "Play"} ${tracks[index].title} preview`);
     button.querySelector(".play-icon").textContent = isSelected && playing ? "Ⅱ" : "▶";
   });
+}
+
+function updateMuteState() {
+  const soundOn = !audio.muted;
+  muteButton.setAttribute("aria-pressed", String(audio.muted));
+  muteLabel.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
+  miniMuteButton.setAttribute("aria-label", soundOn ? "Mute playback" : "Turn sound on");
+  miniMuteLabel.textContent = soundOn ? "SOUND ON" : "MUTED";
 }
 
 async function playTrack(index) {
@@ -47,6 +66,8 @@ async function playTrack(index) {
     audio.src = tracks[index].src;
     audio.load();
     nowPlaying.textContent = tracks[index].title;
+    miniTrackTitle.textContent = tracks[index].title;
+    miniTrackPosition.textContent = `track ${index + 1} of ${tracks.length} · looping`;
     currentTime.textContent = "0:00";
     duration.textContent = "0:00";
     seekSlider.value = "0";
@@ -57,7 +78,7 @@ async function playTrack(index) {
       await audio.play();
       status.textContent = `Now playing ${tracks[index].title}.`;
     } catch (error) {
-      status.textContent = "This preview could not be played. Try again in a moment.";
+      status.textContent = "Automatic playback may be blocked. Press play to try again.";
       console.error("Audio preview failed to play:", error);
     }
   } else {
@@ -71,18 +92,27 @@ trackButtons.forEach((button) => {
   button.addEventListener("click", () => playTrack(Number(button.dataset.track)));
 });
 
-mainPlayButton.addEventListener("click", () => {
-  if (selectedTrack < 0) {
-    status.textContent = "Choose a track from the list to start a preview.";
-    return;
-  }
-  playTrack(selectedTrack);
-});
+function togglePlayback() {
+  playTrack(selectedTrack < 0 ? 0 : selectedTrack);
+}
+
+function playNextTrack() {
+  playTrack((selectedTrack + 1) % tracks.length);
+}
+
+mainPlayButton.addEventListener("click", togglePlayback);
+miniPlayButton.addEventListener("click", togglePlayback);
+miniNextButton.addEventListener("click", playNextTrack);
 
 muteButton.addEventListener("click", () => {
   audio.muted = !audio.muted;
-  muteButton.setAttribute("aria-pressed", String(audio.muted));
-  muteLabel.textContent = audio.muted ? "SOUND OFF" : "SOUND ON";
+  updateMuteState();
+  status.textContent = audio.muted ? "Preview muted." : "Preview sound on.";
+});
+
+miniMuteButton.addEventListener("click", () => {
+  audio.muted = !audio.muted;
+  updateMuteState();
   status.textContent = audio.muted ? "Preview muted." : "Preview sound on.";
 });
 
@@ -100,8 +130,7 @@ audio.addEventListener("loadedmetadata", () => {
 audio.addEventListener("play", updatePlaybackState);
 audio.addEventListener("pause", updatePlaybackState);
 audio.addEventListener("ended", () => {
-  status.textContent = "Preview finished. Choose another track to keep listening.";
-  updatePlaybackState();
+  playNextTrack();
 });
 audio.addEventListener("error", () => {
   status.textContent = "This preview could not be loaded.";
@@ -121,3 +150,6 @@ seekSlider.addEventListener("change", () => {
   }
   seeking = false;
 });
+
+updateMuteState();
+playTrack(0);
