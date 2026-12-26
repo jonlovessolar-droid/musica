@@ -153,7 +153,7 @@
 
         const recipient = encodeURIComponent(emailInput.value.trim()).replace(/%40/gi, "@");
         const subject = encodeURIComponent("Your new album link has arrived");
-        const body = encodeURIComponent("Bookmark the link below to come back to the album page for Jon F. Ellis - aka DigitalJon - and get fresh new music as added to the 2027 album : https://jonlovessolar-droid.github.io/musica/public/albums/album-2027.html\n\nYour Purchase Key is 2026-ALBUM-2027-EFT@2-DJ2.0h-INIT5, please print or save this to unlock your downloads.\n\nThank you, Jon F. Ellis.   - https://digitaljonmusic.com");
+        const body = encodeURIComponent("Bookmark the link below to come back to the album page for Jon F. Ellis - aka DigitalJon - and get fresh new music as added to the 2027 album : https://jonlovessolar-droid.github.io/musica/public/albums/album-2027.html\r\n\r\nYour Purchase Key is 2026-ALBUM-2027-EFT@2-DJ2.0h-INIT5, please print or save this to unlock your downloads.\r\n\r\nThank you, Jon F. Ellis.   - https://digitaljonmusic.com");
         const mailto = `mailto:${recipient}?subject=${subject}&body=${body}`;
         emailForm.hidden = true;
         emailSuccessBanner.hidden = false;
