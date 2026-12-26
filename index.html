@@ -45,7 +45,7 @@
           <div class="mini-track-meta">
             <span class="mini-track-kicker"><span class="live-dot"></span> DIGITAL JON / ROTATION</span>
             <strong class="mini-track-title" id="mini-track-title">Choose a track</strong>
-            <span class="mini-track-position" id="mini-track-position">starting muted · 3-track loop</span>
+            <span class="mini-track-position" id="mini-track-position">refreshing audio library…</span>
           </div>
           <div class="mini-player-controls">
             <button class="mini-control mini-play-control" id="mini-play" type="button" aria-label="Play playlist"><span aria-hidden="true">▶</span></button>
@@ -99,26 +99,7 @@
             <p class="section-note">A few signals from the studio. Start the mini player to hear the full rotation, or pick a preview below.</p>
           </div>
           <div class="track-layout">
-            <div class="track-list">
-              <article class="track-card track-card-featured">
-                <div class="track-number">01</div>
-                <div class="track-art art-gold" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 01</span></div>
-                <div class="track-info"><span class="track-tag">EXTENDED MIX</span><h3>409 — PreClean</h3><p>Digital Jon <span>·</span> DJ Extended Mix</p></div>
-                <button class="play-button" type="button" data-track="0" aria-label="Play 409 — PreClean preview"><span class="play-icon" aria-hidden="true">▶</span></button>
-              </article>
-              <article class="track-card">
-                <div class="track-number">02</div>
-                <div class="track-art art-night" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 02</span></div>
-                <div class="track-info"><span class="track-tag">STUDIO PREVIEW</span><h3>Beach Holiday Nights</h3><p>Digital Jon <span>·</span> Original</p></div>
-                <button class="play-button" type="button" data-track="1" aria-label="Play Beach Holiday Nights preview"><span class="play-icon" aria-hidden="true">▶</span></button>
-              </article>
-              <article class="track-card">
-                <div class="track-number">03</div>
-                <div class="track-art art-teal" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 03</span></div>
-                <div class="track-info"><span class="track-tag">STUDIO PREVIEW</span><h3>Movin’ &amp; Groovin’</h3><p>Digital Jon <span>·</span> Original</p></div>
-                <button class="play-button" type="button" data-track="2" aria-label="Play Movin’ & Groovin’ preview"><span class="play-icon" aria-hidden="true">▶</span></button>
-              </article>
-            </div>
+            <div class="track-list" id="track-list"><p class="track-loading">Refreshing available tracks…</p></div>
             <aside class="player-panel" aria-label="Music preview player">
               <div class="player-top"><span class="eyebrow">ON AIR / PREVIEW</span><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
               <div class="player-display">
@@ -132,7 +113,7 @@
                 <button class="main-play-button" id="main-play" type="button" aria-label="Play preview"><span aria-hidden="true">▶</span></button>
                 <button class="mute-button" id="mute-button" type="button" aria-pressed="true"><span class="volume-icon" aria-hidden="true">◖</span><span id="mute-label">SOUND OFF</span></button>
               </div>
-              <p class="player-status" id="player-status" role="status" aria-live="polite">Start the mini player or select a track to listen.</p>
+              <p class="player-status" id="player-status" role="status" aria-live="polite">Refreshing the audio library…</p>
             </aside>
           </div>
           <audio id="audio-player" preload="none" playsinline></audio>

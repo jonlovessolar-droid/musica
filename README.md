@@ -14,12 +14,13 @@ Open [http://localhost:3000](http://localhost:3000). Set `PORT` to use a differe
 
 ## Customize
 
-- Replace the preview MP3s under `public/audio/` and update their titles or paths in `script.js`.
+- Add or remove MP3s under `public/audio/`; the app refreshes the generated track manifest on each load and sorts the playlist by filename.
+- The GitHub Pages workflow regenerates `public/audio/manifest.json` on each deployment. For other static hosts, run `node scripts/generate-audio-manifest.mjs` before publishing.
 - Add official store or streaming destinations in the Buy Links section in `index.html`.
 - Replace the sponsor placeholder in `index.html` with an ad, partner, or sponsor content.
 - The brand logo is at `public/images/digital-jon-logo.png`; the teal and gold accents are CSS custom properties in `styles.css`.
 
-The site is static and can also be hosted by any static-file host. `server.mjs` provides a small Node.js server for local preview.
+The site is static and can also be hosted by any static-file host. `server.mjs` provides a small Node.js server for local preview and serves a fresh audio manifest on each request.
 
 ## GitHub Pages
 
