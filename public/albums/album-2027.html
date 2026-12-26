@@ -151,6 +151,10 @@
         event.preventDefault();
         if (!emailInput.reportValidity()) return;
 
+        purchaseKeyInput.value = "2026-ALBUM-2027-WEXASD-DJ2.0h-KFE";
+        purchaseKeyInput.setCustomValidity("");
+        purchaseKeyInput.removeAttribute("aria-invalid");
+
         const recipient = encodeURIComponent(emailInput.value.trim()).replace(/%40/gi, "@");
         const subject = encodeURIComponent("Your new album link has arrived");
         const body = encodeURIComponent("Bookmark the link below to come back to the album page for Jon F. Ellis - aka DigitalJon - and get fresh new music as added to the 2027 album : https://jonlovessolar-droid.github.io/musica/public/albums/album-2027.html\r\n\r\nYour Purchase Key is 2026-ALBUM-2027-EFT@2-DJ2.0h-INIT5, please print or save this to unlock your downloads.\r\n\r\nThank you, Jon F. Ellis.   - https://digitaljonmusic.com");
@@ -240,8 +244,13 @@
         purchaseKeyInput.removeAttribute("aria-invalid");
       });
 
+      function isValidPurchaseKey(value) {
+        const normalizedValue = value.toUpperCase();
+        return normalizedValue.includes("ALBUM-2027") && normalizedValue.includes("DJ2.0H");
+      }
+
       purchaseKeyInput.addEventListener("change", () => {
-        if (purchaseKeyInput.value.includes("ALBUM-2027") && purchaseKeyInput.value.includes("DJ2.0h")) return;
+        if (isValidPurchaseKey(purchaseKeyInput.value)) return;
 
         purchaseKeyInput.setCustomValidity("key is not correct");
         purchaseKeyInput.setAttribute("aria-invalid", "true");
@@ -251,8 +260,7 @@
       downloadGateButton.addEventListener("click", async () => {
         if (!albumDownloads.inert) return;
 
-        const purchaseKey = purchaseKeyInput.value;
-        if (!purchaseKey.includes("ALBUM-2027") || !purchaseKey.includes("DJ2.0h")) {
+        if (!isValidPurchaseKey(purchaseKeyInput.value)) {
           purchaseKeyInput.setCustomValidity("key is not correct");
           purchaseKeyInput.setAttribute("aria-invalid", "true");
           purchaseKeyInput.focus();
