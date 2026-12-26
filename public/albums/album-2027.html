@@ -31,10 +31,36 @@
       .home-nav { display: flex; justify-content: flex-end; margin-bottom: 14px; }
       .home-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid #5997ff; background: #2867cc; color: #fff; font: 700 11px ui-monospace, monospace; letter-spacing: .08em; text-decoration: none; }
       .home-button:hover, .home-button:focus-visible { background: #397ff0; outline: 2px solid var(--paper); outline-offset: 3px; }
+      .payment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; }
+      .bookmark-button { cursor: pointer; }
+      .bookmark-instructions { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .email-form { margin: 0 0 18px; }
+      .email-label { display: block; margin-bottom: 8px; color: #d3ddda; font: 11px/1.5 ui-monospace, monospace; letter-spacing: .08em; }
+      .email-form-row { display: flex; flex-wrap: wrap; gap: 10px; }
+      .email-input { flex: 1 1 220px; min-width: 0; min-height: 42px; padding: 0 12px; border: 1px solid #53656a; background: #0b1115; color: var(--paper); font: inherit; }
+      .email-submit { cursor: pointer; }
+      .success-banner { max-width: 640px; opacity: 0; }
+      .success-banner.is-visible { animation: success-banner-cycle 16s linear forwards; }
+      .success-banner h1 { margin-bottom: 24px; font-size: clamp(32px, 7vw, 56px); line-height: 1.05; }
+      @keyframes success-banner-cycle {
+        0% { opacity: 0; }
+        18.75% { opacity: 1; }
+        100% { opacity: 0; }
+      }
       .instructions { max-width: 560px; margin: 22px 0 26px; color: #d3ddda; font-size: 16px; line-height: 1.65; }
-      .pay-button { display: inline-flex; min-height: 52px; align-items: center; gap: 12px; padding: 0 23px; background: var(--gold); color: #15140d; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
+      .pay-button { display: inline-flex; min-height: 52px; align-items: center; gap: 12px; margin-left: auto; padding: 0 23px; background: var(--gold); color: #15140d; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
       .pay-button:hover, .pay-button:focus-visible { background: #ffe487; outline: 2px solid var(--paper); outline-offset: 3px; }
-      .downloads { margin-top: 42px; }
+      .download-gate { margin-top: 42px; }
+      .download-gate-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+      .purchase-key-field { flex: 1 1 240px; max-width: 420px; }
+      .download-gate-button { min-height: 48px; padding: 0 20px; border: 1px solid #70d99a; background: #197a43; color: #fff; font: 700 12px ui-monospace, monospace; letter-spacing: .06em; cursor: pointer; }
+      .download-gate-button:hover:not(:disabled), .download-gate-button:focus-visible { background: #229653; outline: 2px solid var(--paper); outline-offset: 3px; }
+      .download-gate-button:disabled { cursor: default; opacity: .85; }
+      .email-input[aria-invalid="true"] { border-color: #ff7474; }
+      .download-gate-note { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+      .downloads { margin-top: 0; }
+      .downloads.is-locked { opacity: .48; filter: saturate(.55); user-select: none; transition: opacity .25s ease, filter .25s ease; }
+      .downloads:not(.is-locked) { transition: opacity .25s ease, filter .25s ease; }
       .downloads-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
       h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
       #track-count, #download-status { color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
@@ -48,6 +74,9 @@
         main { padding-top: 20px; }
         .instructions { font-size: 14px; }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .success-banner.is-visible { animation: none; opacity: 1; }
+      }
     </style>
   </head>
   <body>
@@ -55,20 +84,47 @@
       <nav class="home-nav" aria-label="Home navigation">
         <a class="home-button" href="../../index.html">RETURN HOME</a>
       </nav>
-      <section class="pay-panel" aria-labelledby="pay-title">
-        <p class="eyebrow">DIGITAL JON / ALBUM 2027</p>
-        <h1 id="pay-title">PAY HERE<br><span>$7.70 USD</span></h1>
-        <p class="instructions">Bookmark this page so you can return for the latest music downloads after payment. Select <strong>PAY NOW</strong> to complete your payment, then come back here to download the tracks below.</p>
-        <a class="pay-button" href="https://cash.app/pay/link/a4y7s2f2" target="_blank" rel="noopener noreferrer">PAY NOW <span aria-hidden="true">↗</span></a>
+      <section class="pay-panel" id="pay-here">
+        <div>
+          <p class="eyebrow">DIGITAL JON / ALBUM 2027</p>
+          <h1 id="pay-title">PAY HERE<br><span>$7.70 USD</span></h1>
+          <p class="instructions">IMPORTANT! Please send this page to your email or Bookmark the page before clicking PAY NOW.</p>
+          <form class="email-form" id="album-email-form">
+            <label class="email-label" for="album-email">EMAIL THE ALBUM LINK TO YOURSELF</label>
+            <div class="email-form-row">
+              <input class="email-input" id="album-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+              <button class="home-button email-submit" type="submit">SUBMIT</button>
+            </div>
+          </form>
+          <div class="success-banner" id="email-success-banner" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <h1>Thank you for your interest in my music - Jon</h1>
+            <a class="home-button" id="reset-email-process" href="#pay-here">Send to another email</a>
+          </div>
+          <div class="payment-actions">
+            <button class="home-button bookmark-button" id="bookmark-button" type="button">BOOKMARK THIS DOWNLOADS PAGE</button>
+            <a class="pay-button" href="https://cash.app/pay/link/a4y7s2f2" target="_blank" rel="noopener noreferrer">PAY NOW <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="bookmark-instructions" id="bookmark-instructions" role="status" aria-live="polite" hidden></p>
+        </div>
       </section>
 
-      <section class="downloads" aria-labelledby="downloads-title">
+      <div class="download-gate">
+        <div class="download-gate-controls">
+          <label class="purchase-key-field" for="purchase-key">
+            <span class="email-label">Purchase Key</span>
+            <input class="email-input" id="purchase-key" name="purchase-key" type="text" autocomplete="off">
+          </label>
+          <button class="download-gate-button" id="download-gate-button" type="button">I'VE PAID - DOWNLOAD NOW</button>
+        </div>
+        <p class="download-gate-note" id="download-gate-note" role="status" aria-live="polite">Enter your purchase key, then confirm payment to unlock downloads.</p>
+      </div>
+      <section class="downloads is-locked" id="album-downloads" aria-labelledby="downloads-title" aria-hidden="true" inert>
         <div class="downloads-heading">
           <h2 id="downloads-title">Album downloads</h2>
           <span id="track-count"></span>
         </div>
         <ul id="audio-list" aria-label="Downloadable audio tracks"></ul>
-        <p id="download-status" role="status" aria-live="polite">Loading available tracks…</p>
+        <p id="download-status" role="status" aria-live="polite">Downloads are locked until you confirm payment.</p>
       </section>
       <nav class="home-nav" aria-label="Home navigation">
         <a class="home-button" href="../../index.html">RETURN HOME ↑</a>
@@ -79,6 +135,54 @@
       const audioList = document.querySelector("#audio-list");
       const trackCount = document.querySelector("#track-count");
       const downloadStatus = document.querySelector("#download-status");
+      const albumDownloads = document.querySelector("#album-downloads");
+      const downloadGateButton = document.querySelector("#download-gate-button");
+      const purchaseKeyInput = document.querySelector("#purchase-key");
+      const downloadGateNote = document.querySelector("#download-gate-note");
+      const emailForm = document.querySelector("#album-email-form");
+      const emailInput = document.querySelector("#album-email");
+      const emailSuccessBanner = document.querySelector("#email-success-banner");
+      const resetEmailProcess = document.querySelector("#reset-email-process");
+      const bookmarkButton = document.querySelector("#bookmark-button");
+      const bookmarkInstructions = document.querySelector("#bookmark-instructions");
+
+      emailForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!emailInput.reportValidity()) return;
+
+        const recipient = encodeURIComponent(emailInput.value.trim()).replace(/%40/gi, "@");
+        const subject = encodeURIComponent("Your new album link has arrived");
+        const body = encodeURIComponent("Bookmark the link below to come back to the album page for Jon F. Ellis - aka DigitalJon - and get fresh new music as added to the 2027 album : https://jonlovessolar-droid.github.io/musica/public/albums/album-2027.html");
+        const mailto = `mailto:${recipient}?subject=${subject}&body=${body}`;
+        emailForm.hidden = true;
+        emailSuccessBanner.hidden = false;
+        requestAnimationFrame(() => emailSuccessBanner.classList.add("is-visible"));
+        window.location.href = mailto;
+      });
+
+      function resetEmailFlow() {
+        emailForm.reset();
+        bookmarkInstructions.hidden = true;
+        bookmarkInstructions.textContent = "";
+        emailSuccessBanner.classList.remove("is-visible");
+        emailSuccessBanner.hidden = true;
+        emailForm.hidden = false;
+      }
+
+      resetEmailProcess.addEventListener("click", (event) => {
+        event.preventDefault();
+        resetEmailFlow();
+        emailInput.focus();
+      });
+
+      emailSuccessBanner.addEventListener("animationend", (event) => {
+        if (event.target === emailSuccessBanner) resetEmailFlow();
+      });
+
+      bookmarkButton.addEventListener("click", () => {
+        bookmarkInstructions.textContent = "Browsers do not allow websites to open the native bookmark dialog. On desktop, press Ctrl+D (Windows/Linux) or Command+D (Mac). On mobile, use the browser menu or Share option and choose Add Bookmark.";
+        bookmarkInstructions.hidden = false;
+      });
 
       async function loadAlbumTracks() {
         try {
@@ -124,7 +228,41 @@
         }
       }
 
-      loadAlbumTracks();
+      purchaseKeyInput.addEventListener("input", () => {
+        purchaseKeyInput.setCustomValidity("");
+        purchaseKeyInput.removeAttribute("aria-invalid");
+      });
+
+      purchaseKeyInput.addEventListener("change", () => {
+        if (purchaseKeyInput.value.includes("ALBUM-2027") && purchaseKeyInput.value.includes("DJ2.0h")) return;
+
+        purchaseKeyInput.setCustomValidity("key is not correct");
+        purchaseKeyInput.setAttribute("aria-invalid", "true");
+        purchaseKeyInput.reportValidity();
+      });
+
+      downloadGateButton.addEventListener("click", async () => {
+        if (!albumDownloads.inert) return;
+
+        const purchaseKey = purchaseKeyInput.value;
+        if (!purchaseKey.includes("ALBUM-2027") || !purchaseKey.includes("DJ2.0h")) {
+          purchaseKeyInput.setCustomValidity("key is not correct");
+          purchaseKeyInput.setAttribute("aria-invalid", "true");
+          purchaseKeyInput.focus();
+          purchaseKeyInput.reportValidity();
+          return;
+        }
+
+        albumDownloads.inert = false;
+        albumDownloads.removeAttribute("aria-hidden");
+        albumDownloads.classList.remove("is-locked");
+        purchaseKeyInput.disabled = true;
+        downloadGateButton.textContent = "DOWNLOADS UNLOCKED";
+        downloadGateButton.disabled = true;
+        downloadGateNote.textContent = "Purchase key accepted. Loading downloads…";
+        downloadStatus.textContent = "Loading available tracks…";
+        await loadAlbumTracks();
+      });
     </script>
   </body>
 </html>
