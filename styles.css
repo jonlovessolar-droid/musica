@@ -155,6 +155,12 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
 .now-playing { overflow: hidden; margin: 8px 0 22px; color: var(--paper); font-size: 18px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .waveform { display: flex; align-items: center; justify-content: space-between; height: 35px; }
 .waveform i { width: 2px; height: 100%; background: linear-gradient(to top, var(--teal-dark), var(--teal) 65%, var(--gold)); opacity: .9; transform: scaleY(var(--wave-level, .08)); transform-origin: center; transition: transform 55ms linear; }
+.player-waveform-line { display: none; width: 100%; height: 35px; overflow: visible; }
+.player-waveform-line path { fill: none; stroke: url("#player-wave-gradient"); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.player-display[data-visualization="wave"] .waveform { display: none; }
+.player-display[data-visualization="wave"] .player-waveform-line { display: block; }
+.player-display[data-visualization="mirror"] .waveform i { transform-origin: bottom; }
+.player-display[data-visualization="pulse"] .waveform { filter: drop-shadow(0 0 8px rgba(18,200,183,.55)); }
 .time-row { display: flex; justify-content: space-between; margin-top: 11px; color: #829796; font-size: 8px; letter-spacing: .05em; }
 .seek-slider { width: 100%; height: 3px; margin: 10px 0 0; appearance: none; background: #35514f; cursor: pointer; }
 .seek-slider::-webkit-slider-thumb { width: 9px; height: 9px; appearance: none; border-radius: 50%; background: var(--gold); }
@@ -163,9 +169,24 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
 .main-play-button { display: grid; width: 45px; height: 45px; place-items: center; border: 0; border-radius: 50%; background: var(--teal); color: #071311; cursor: pointer; }
 .main-play-button:hover { background: #49e1d2; }
 .main-play-button span { margin-left: 2px; font-size: 13px; }
+.player-skip-button, .player-shuffle-button { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 1px solid #526166; border-radius: 50%; background: transparent; color: var(--teal); cursor: pointer; }
+.player-skip-button:hover, .player-shuffle-button:hover { border-color: var(--teal); background: rgba(18,200,183,.12); }
+.player-skip-button span { font-size: 12px; }
+.player-shuffle-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.player-shuffle-button[aria-pressed="true"] { border-color: var(--gold); background: #2a2514; color: var(--gold); }
 .mute-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; border: 0; background: transparent; color: #c0cbca; cursor: pointer; font: 9px var(--mono); letter-spacing: .1em; }
 .mute-button:hover, .mute-button[aria-pressed="true"] { color: var(--gold); }
 .volume-icon { font-size: 17px; }
+.player-volume { display: grid; grid-template-columns: auto minmax(60px,1fr) 34px; align-items: center; gap: 10px; margin: 20px 0 15px; color: #92a4a0; font: 8px var(--mono); letter-spacing: .1em; }
+.player-volume input { width: 100%; height: 3px; margin: 0; appearance: none; background: #35514f; cursor: pointer; }
+.player-volume input::-webkit-slider-thumb { width: 10px; height: 10px; appearance: none; border-radius: 50%; background: var(--gold); }
+.player-volume input::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--gold); }
+.player-volume output { color: var(--paper); text-align: right; }
+.player-utility { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+.track-metadata { overflow: hidden; min-width: 0; margin: 0; color: #8d9e9c; font: 8px/1.5 var(--mono); letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+.visualization-toggle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid #3c5552; background: transparent; color: #b6c4c0; cursor: pointer; font: 7px var(--mono); letter-spacing: .06em; }
+.visualization-toggle strong { color: var(--teal); font-weight: 500; }
+.visualization-toggle:hover { border-color: var(--teal); }
 .player-status { min-height: 30px; margin: auto 0 0; padding-top: 18px; color: #93a3a1; font-size: 10px; line-height: 1.5; }
 
 .buy-section { display: grid; grid-template-columns: .9fr 1.1fr; gap: 60px; align-items: center; }
@@ -191,6 +212,9 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
 .footer-brand img { width: 77px; height: auto; }
 .site-footer p { margin: 0; color: #718084; font-size: 10px; }
 .site-footer > a:last-child { color: #a9b5b4; font-size: 10px; }
+.legal-footer { display: flex; justify-content: space-between; gap: 12px; padding: 0 0 22px; color: #657276; font: 9px var(--mono); }
+.legal-footer a { color: #8e9c9b; text-decoration: underline; text-underline-offset: 3px; }
+.legal-footer a:hover { color: var(--teal); }
 
 @keyframes bounce { to { transform: scaleY(.35); } }
 @keyframes mini-lightning-flash { from { opacity: .48; transform: scale(.9); } to { opacity: 1; transform: scale(1.08); } }
@@ -214,6 +238,9 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
   .track-art { width: 60px; height: 60px; }
   .track-info h3 { font-size: 15px; }
   .player-panel { padding: 16px; }
+  .player-actions { gap: 12px; }
+  .mute-button { gap: 5px; font-size: 8px; }
+  .player-utility { align-items: flex-start; flex-direction: column; }
   .buy-section { gap: 28px; }
 }
 
@@ -255,6 +282,7 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
   .play-button { width: 36px; height: 36px; }
   .player-panel { min-height: 280px; }
   .player-display { padding: 22px 0 18px; }
+  .player-utility { align-items: center; flex-direction: row; }
   .buy-section { grid-template-columns: 1fr; gap: 25px; }
   .buy-card { min-height: 215px; padding: 23px 18px; gap: 15px; }
   .buy-card h3 { font-size: 22px; }
@@ -270,6 +298,7 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
   .footer-brand img { width: 58px; }
   .site-footer p { display: none; }
   .site-footer > a:last-child { font-size: 9px; }
+  .legal-footer { flex-direction: column; font-size: 8px; }
 }
 
 @media (max-width: 400px) {

@@ -16,10 +16,19 @@ const miniMuteButton = document.querySelector("#mini-mute");
 const miniMuteLabel = document.querySelector("#mini-mute-label");
 const muteButton = document.querySelector("#mute-button");
 const muteLabel = document.querySelector("#mute-label");
+const nextTrackButton = document.querySelector("#player-next");
+const playerShuffleButton = document.querySelector("#player-shuffle");
+const volumeSlider = document.querySelector("#volume-slider");
+const volumeLevel = document.querySelector("#volume-level");
+const trackMetadata = document.querySelector("#track-metadata");
+const playerDisplay = document.querySelector(".player-display");
+const visualizationToggle = document.querySelector("#visualization-toggle");
+const visualizationLabel = document.querySelector("#visualization-label");
 const status = document.querySelector("#player-status");
 const radioScreenImage = document.querySelector("#radio-screen-image");
-const waveformBars = [...document.querySelectorAll(".waveform i")];
+const waveformBars = [...document.querySelectorAll(".waveform > i")];
 const miniWaveLine = document.querySelector(".mini-wave-line");
+const playerWaveLine = document.querySelector("#player-wave-line");
 const radioScreenImages = [
   "cowboy jon 400.png",
   "cowboyjon-face.jpeg",
@@ -40,6 +49,15 @@ let frequencyData;
 let timeDomainData;
 let visualizationFrame = 0;
 let radioScreenImageIndex = 0;
+let lastVolume = audio.volume;
+const visualizationModes = [
+  { id: "bars", label: "Frequency bars" },
+  { id: "wave", label: "Audio waveform" },
+  { id: "mirror", label: "Mirrored spectrum" },
+  { id: "pulse", label: "Pulse" },
+  { id: "spectrum", label: "Spectrum" },
+];
+let visualizationModeIndex = 0;
 const mutePreference = document.cookie.match(/(?:^|;\s*)player-muted=(true|false)(?:;|$)/);
 audio.muted = mutePreference ? mutePreference[1] === "true" : false;
 
@@ -183,9 +201,12 @@ function updateMuteState() {
   muteLabel.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
   miniMuteButton.setAttribute("aria-label", soundOn ? "Mute playback" : "Turn sound on");
   miniMuteLabel.textContent = soundOn ? "SOUND ON" : "MUTED";
+  volumeSlider.value = String(Math.round(audio.volume * 100));
+  volumeLevel.value = `${Math.round(audio.volume * 100)}%`;
 }
 
 function toggleMute() {
+  if (audio.muted && audio.volume === 0) audio.volume = lastVolume || 1;
   audio.muted = !audio.muted;
   const secure = location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `player-muted=${audio.muted}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
@@ -230,24 +251,36 @@ function drawAudioVisualization() {
 
   analyser.getByteFrequencyData(frequencyData);
   analyser.getByteTimeDomainData(timeDomainData);
+  const visualizationMode = visualizationModes[visualizationModeIndex].id;
+  const averageLevel = frequencyData.reduce((total, value) => total + value, 0) / frequencyData.length / 255;
 
   waveformBars.forEach((bar, index) => {
     const ratio = waveformBars.length > 1 ? index / (waveformBars.length - 1) : 0;
-    const bin = Math.floor(ratio * (frequencyData.length - 1));
-    const level = Math.max(0.08, (frequencyData[bin] / 255) * 2.2);
+    const mirroredRatio = Math.abs(ratio * 2 - 1);
+    const bin = visualizationMode === "mirror"
+      ? Math.floor(mirroredRatio * (frequencyData.length - 1))
+      : visualizationMode === "spectrum"
+        ? Math.floor(((10 ** ratio - 1) / 9) * (frequencyData.length - 1))
+        : Math.floor(ratio * (frequencyData.length - 1));
+    const measuredLevel = visualizationMode === "pulse" ? averageLevel : frequencyData[bin] / 255;
+    const level = Math.max(0.08, measuredLevel * 2.2);
     bar.style.setProperty("--wave-level", String(Math.min(1, level)));
   });
+  playerDisplay.style.setProperty("--pulse-level", String(averageLevel));
 
-  const pointCount = 144;
-  const path = Array.from({ length: pointCount }, (_, index) => {
-    const sampleIndex = Math.floor((index / (pointCount - 1)) * (timeDomainData.length - 1));
-    const amplitude = (timeDomainData[sampleIndex] - 128) / 128;
-    const x = (index / (pointCount - 1)) * 1440;
-    const y = Math.max(1, Math.min(27, 14 - amplitude * 132));
+  miniWaveLine.setAttribute("d", createWaveformPath(timeDomainData, 144, 1440, 28, 14, 13));
+  playerWaveLine.setAttribute("d", createWaveformPath(timeDomainData, 144, 1440, 35, 17.5, 16));
+  visualizationFrame = requestAnimationFrame(drawAudioVisualization);
+}
+
+function createWaveformPath(samples, pointCount, width, height, center, amplitudeScale) {
+  return Array.from({ length: pointCount }, (_, index) => {
+    const sampleIndex = Math.floor((index / (pointCount - 1)) * (samples.length - 1));
+    const amplitude = (samples[sampleIndex] - 128) / 128;
+    const x = (index / (pointCount - 1)) * width;
+    const y = Math.max(1, Math.min(height - 1, center - amplitude * amplitudeScale));
     return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
   }).join(" ");
-  miniWaveLine.setAttribute("d", path);
-  visualizationFrame = requestAnimationFrame(drawAudioVisualization);
 }
 
 function startAudioVisualization() {
@@ -261,6 +294,7 @@ function stopAudioVisualization() {
   visualizationFrame = 0;
   waveformBars.forEach((bar) => bar.style.setProperty("--wave-level", "0.08"));
   miniWaveLine.setAttribute("d", "M0 14 H1440");
+  playerWaveLine.setAttribute("d", "M0 17.5 H1440");
 }
 
 function rotateRadioScreenImage() {
@@ -272,9 +306,39 @@ function updatePlaybackMode() {
   miniModeButton.setAttribute("aria-pressed", String(shuffleMode));
   miniModeButton.setAttribute("aria-label", `Playback mode: ${shuffleMode ? "shuffle" : "sequential"}`);
   miniModeButton.title = shuffleMode ? "Shuffle playback" : "Sequential playback";
+  playerShuffleButton.setAttribute("aria-pressed", String(shuffleMode));
+  playerShuffleButton.setAttribute("aria-label", `${shuffleMode ? "Disable" : "Enable"} shuffle`);
+  playerShuffleButton.title = `${shuffleMode ? "Disable" : "Enable"} shuffle`;
   if (selectedTrack >= 0) {
     miniTrackPosition.textContent = `track ${selectedTrack + 1} of ${tracks.length} · ${shuffleMode ? "shuffle" : "sequential"}`;
   }
+}
+
+function updateTrackMetadata() {
+  if (selectedTrack < 0 || !tracks[selectedTrack]) {
+    trackMetadata.textContent = "Digital Jon · MP3";
+    return;
+  }
+  const track = tracks[selectedTrack];
+  const trackLength = Number.isFinite(audio.duration) && audio.duration > 0
+    ? ` · ${formatTime(audio.duration)}`
+    : "";
+  trackMetadata.textContent = `${track.title} · Digital Jon · MP3 · Track ${selectedTrack + 1} of ${tracks.length}${trackLength}`;
+}
+
+function updateVisualizationMode() {
+  const mode = visualizationModes[visualizationModeIndex];
+  playerDisplay.dataset.visualization = mode.id;
+  visualizationLabel.textContent = mode.label.toUpperCase();
+  visualizationToggle.setAttribute("aria-label", `Visualization: ${mode.label}. Activate to change.`);
+  visualizationToggle.title = `Change visualization (currently ${mode.label})`;
+}
+
+function toggleShuffle() {
+  shuffleMode = !shuffleMode;
+  shuffleQueue = [];
+  updatePlaybackMode();
+  status.textContent = shuffleMode ? "Shuffle playback enabled." : "Sequential playback enabled.";
 }
 
 async function playTrack(index) {
@@ -287,6 +351,7 @@ async function playTrack(index) {
     nowPlaying.textContent = tracks[index].title;
     miniTrackTitle.textContent = tracks[index].title;
     miniTrackPosition.textContent = `track ${index + 1} of ${tracks.length} · ${shuffleMode ? "shuffle" : "sequential"}`;
+    updateTrackMetadata();
     currentTime.textContent = "0:00";
     duration.textContent = "0:00";
     seekSlider.value = "0";
@@ -344,11 +409,20 @@ function playNextTrack() {
 mainPlayButton.addEventListener("click", togglePlayback);
 miniPlayButton.addEventListener("click", togglePlayback);
 miniNextButton.addEventListener("click", playNextTrack);
-miniModeButton.addEventListener("click", () => {
-  shuffleMode = !shuffleMode;
-  shuffleQueue = [];
-  updatePlaybackMode();
-  status.textContent = shuffleMode ? "Shuffle playback enabled." : "Sequential playback enabled.";
+nextTrackButton.addEventListener("click", playNextTrack);
+miniModeButton.addEventListener("click", toggleShuffle);
+playerShuffleButton.addEventListener("click", toggleShuffle);
+visualizationToggle.addEventListener("click", () => {
+  visualizationModeIndex = (visualizationModeIndex + 1) % visualizationModes.length;
+  updateVisualizationMode();
+});
+volumeSlider.addEventListener("input", () => {
+  audio.volume = Number(volumeSlider.value) / 100;
+  if (audio.volume > 0) lastVolume = audio.volume;
+  audio.muted = audio.volume === 0;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `player-muted=${audio.muted}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+  updateMuteState();
 });
 
 muteButton.addEventListener("click", toggleMute);
@@ -363,6 +437,7 @@ audio.addEventListener("timeupdate", () => {
 
 audio.addEventListener("loadedmetadata", () => {
   duration.textContent = formatTime(audio.duration);
+  updateTrackMetadata();
 });
 
 audio.addEventListener("play", () => {
@@ -397,5 +472,6 @@ seekSlider.addEventListener("change", () => {
 
 updateMuteState();
 updatePlaybackMode();
+updateVisualizationMode();
 window.setInterval(rotateRadioScreenImage, 13000);
 loadTracks();

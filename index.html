@@ -99,16 +99,35 @@
             <div class="track-list" id="track-list"><p class="track-loading">Refreshing available tracks…</p></div>
             <aside class="player-panel" aria-label="Music preview player">
               <div class="player-top"><span class="eyebrow">ON AIR / PREVIEW</span><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
-              <div class="player-display">
+              <div class="player-display" data-visualization="bars">
                 <span class="display-label">NOW PLAYING</span>
                 <p class="now-playing" id="now-playing">Choose a track</p>
+                <svg class="player-waveform-line" viewBox="0 0 1440 35" preserveAspectRatio="none" aria-hidden="true">
+                  <defs><linearGradient id="player-wave-gradient" x1="0" x2="1"><stop offset="0" stop-color="#12c8b7"></stop><stop offset=".52" stop-color="#73f5df"></stop><stop offset="1" stop-color="#f4cf58"></stop></linearGradient></defs>
+                  <path id="player-wave-line" d="M0 17.5 H1440"></path>
+                </svg>
                 <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 <div class="time-row"><span id="current-time">0:00</span><span id="duration">0:00</span></div>
                 <input class="seek-slider" id="seek-slider" type="range" min="0" max="100" value="0" aria-label="Seek through preview">
               </div>
               <div class="player-actions">
                 <button class="main-play-button" id="main-play" type="button" aria-label="Play preview"><span aria-hidden="true">▶</span></button>
+                <button class="player-skip-button" id="player-next" type="button" aria-label="Next track"><span aria-hidden="true">⏭</span></button>
+                <button class="player-shuffle-button" id="player-shuffle" type="button" aria-label="Enable shuffle" aria-pressed="false" title="Enable shuffle">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 0v5M21 3 14 10M4 7h2.5a5 5 0 0 1 3.5 1.5l4 4M16 17h5v5M21 22l-5-5M4 17h2.5a5 5 0 0 0 3.5-1.5l1-1"></path></svg>
+                </button>
                 <button class="mute-button" id="mute-button" type="button" aria-pressed="false"><span class="volume-icon" aria-hidden="true">◖</span><span id="mute-label">SOUND ON</span></button>
+              </div>
+              <div class="player-volume">
+                <label for="volume-slider">VOLUME</label>
+                <input id="volume-slider" type="range" min="0" max="100" value="100" aria-label="Playback volume">
+                <output id="volume-level" for="volume-slider">100%</output>
+              </div>
+              <div class="player-utility">
+                <p class="track-metadata" id="track-metadata">Digital Jon · MP3</p>
+                <button class="visualization-toggle" id="visualization-toggle" type="button" aria-label="Visualization: Frequency bars. Activate to change.">
+                  <span aria-hidden="true">VISUAL</span><strong id="visualization-label">BARS</strong><span aria-hidden="true">↻</span>
+                </button>
               </div>
               <p class="player-status" id="player-status" role="status" aria-live="polite">Refreshing the audio library…</p>
             </aside>
@@ -141,6 +160,10 @@
         <p>Original music by Jon F. Ellis</p>
         <a href="#previews">Back to the signal ↑</a>
       </footer>
+      <div class="legal-footer">
+        <small>Copyright 2026 Jon F. Ellis aka DigitalJon aka DJ2PointOh</small>
+        <small><a href="mailto:jon@itgurujon.com">Contact me for original music for your film</a></small>
+      </div>
     </div>
   </body>
 </html>
