@@ -1,2 +1,22 @@
-# musica
-Music Sales - Digital Jon - DJ2PointOh - Jon F. Ellis - all original music
+# Digital Jon Radio
+
+A mobile-friendly static music promo site for Jon F. Ellis, with local MP3 previews, a mute switch, buy-link space, and an advertising slot.
+
+## Run locally
+
+Requires Node.js 18 or newer. No packages need to be installed.
+
+```sh
+npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000). Set `PORT` to use a different port.
+
+## Customize
+
+- Replace the preview MP3s under `public/audio/` and update their titles or paths in `script.js`.
+- Add official store or streaming destinations in the Buy Links section in `index.html`.
+- Replace the sponsor placeholder in `index.html` with an ad, partner, or sponsor content.
+- The brand logo is at `public/images/digital-jon-logo.png`; the teal and gold accents are CSS custom properties in `styles.css`.
+
+The site is static and can also be hosted by any static-file host. `server.mjs` provides a small Node.js server for local preview.
