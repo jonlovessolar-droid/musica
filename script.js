@@ -17,13 +17,21 @@ const miniMuteLabel = document.querySelector("#mini-mute-label");
 const muteButton = document.querySelector("#mute-button");
 const muteLabel = document.querySelector("#mute-label");
 const status = document.querySelector("#player-status");
+const waveformBars = [...document.querySelectorAll(".waveform i")];
+const miniWaveLine = document.querySelector(".mini-wave-line");
 let tracks = [];
 let trackButtons = [];
 let selectedTrack = -1;
 let shuffleMode = false;
 let shuffleQueue = [];
 let seeking = false;
-audio.muted = true;
+let audioContext;
+let analyser;
+let frequencyData;
+let timeDomainData;
+let visualizationFrame = 0;
+const mutePreference = document.cookie.match(/(?:^|;\s*)player-muted=(true|false)(?:;|$)/);
+audio.muted = mutePreference ? mutePreference[1] === "true" : false;
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds)) return "0:00";
@@ -167,6 +175,84 @@ function updateMuteState() {
   miniMuteLabel.textContent = soundOn ? "SOUND ON" : "MUTED";
 }
 
+function toggleMute() {
+  audio.muted = !audio.muted;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `player-muted=${audio.muted}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+  updateMuteState();
+  status.textContent = audio.muted ? "Preview muted." : "Preview sound on.";
+}
+
+function initializeAudioVisualization() {
+  if (!analyser) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return false;
+
+    try {
+      audioContext = new AudioContextClass();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      const source = audioContext.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(audioContext.destination);
+      frequencyData = new Uint8Array(analyser.frequencyBinCount);
+      timeDomainData = new Uint8Array(analyser.fftSize);
+    } catch (error) {
+      console.error("Could not initialize the audio visualizer:", error);
+      analyser = null;
+      return false;
+    }
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch((error) => {
+      console.error("Could not resume the audio visualizer:", error);
+    });
+  }
+  return true;
+}
+
+function drawAudioVisualization() {
+  if (!analyser || audio.paused || audio.ended) {
+    visualizationFrame = 0;
+    return;
+  }
+
+  analyser.getByteFrequencyData(frequencyData);
+  analyser.getByteTimeDomainData(timeDomainData);
+
+  waveformBars.forEach((bar, index) => {
+    const ratio = waveformBars.length > 1 ? index / (waveformBars.length - 1) : 0;
+    const bin = Math.floor(ratio * (frequencyData.length - 1));
+    const level = Math.max(0.08, (frequencyData[bin] / 255) * 2.2);
+    bar.style.setProperty("--wave-level", String(Math.min(1, level)));
+  });
+
+  const pointCount = 144;
+  const path = Array.from({ length: pointCount }, (_, index) => {
+    const sampleIndex = Math.floor((index / (pointCount - 1)) * (timeDomainData.length - 1));
+    const amplitude = (timeDomainData[sampleIndex] - 128) / 128;
+    const x = (index / (pointCount - 1)) * 1440;
+    const y = Math.max(1, Math.min(27, 14 - amplitude * 132));
+    return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(" ");
+  miniWaveLine.setAttribute("d", path);
+  visualizationFrame = requestAnimationFrame(drawAudioVisualization);
+}
+
+function startAudioVisualization() {
+  if (initializeAudioVisualization() && !visualizationFrame) {
+    visualizationFrame = requestAnimationFrame(drawAudioVisualization);
+  }
+}
+
+function stopAudioVisualization() {
+  if (visualizationFrame) cancelAnimationFrame(visualizationFrame);
+  visualizationFrame = 0;
+  waveformBars.forEach((bar) => bar.style.setProperty("--wave-level", "0.08"));
+  miniWaveLine.setAttribute("d", "M0 14 H1440");
+}
+
 function updatePlaybackMode() {
   miniModeButton.setAttribute("aria-pressed", String(shuffleMode));
   miniModeButton.setAttribute("aria-label", `Playback mode: ${shuffleMode ? "shuffle" : "sequential"}`);
@@ -193,6 +279,7 @@ async function playTrack(index) {
 
   if (audio.paused) {
     try {
+      initializeAudioVisualization();
       await audio.play();
       status.textContent = `Now playing ${tracks[index].title}.`;
     } catch (error) {
@@ -249,17 +336,8 @@ miniModeButton.addEventListener("click", () => {
   status.textContent = shuffleMode ? "Shuffle playback enabled." : "Sequential playback enabled.";
 });
 
-muteButton.addEventListener("click", () => {
-  audio.muted = !audio.muted;
-  updateMuteState();
-  status.textContent = audio.muted ? "Preview muted." : "Preview sound on.";
-});
-
-miniMuteButton.addEventListener("click", () => {
-  audio.muted = !audio.muted;
-  updateMuteState();
-  status.textContent = audio.muted ? "Preview muted." : "Preview sound on.";
-});
+muteButton.addEventListener("click", toggleMute);
+miniMuteButton.addEventListener("click", toggleMute);
 
 audio.addEventListener("timeupdate", () => {
   currentTime.textContent = formatTime(audio.currentTime);
@@ -272,8 +350,14 @@ audio.addEventListener("loadedmetadata", () => {
   duration.textContent = formatTime(audio.duration);
 });
 
-audio.addEventListener("play", updatePlaybackState);
-audio.addEventListener("pause", updatePlaybackState);
+audio.addEventListener("play", () => {
+  updatePlaybackState();
+  startAudioVisualization();
+});
+audio.addEventListener("pause", () => {
+  updatePlaybackState();
+  stopAudioVisualization();
+});
 audio.addEventListener("ended", () => {
   playNextTrack();
 });
