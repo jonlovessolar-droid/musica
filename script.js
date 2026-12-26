@@ -17,12 +17,16 @@ const seekSlider = document.querySelector("#seek-slider");
 const mainPlayButton = document.querySelector("#main-play");
 const miniPlayButton = document.querySelector("#mini-play");
 const miniNextButton = document.querySelector("#mini-next");
+const miniModeButton = document.querySelector("#mini-mode");
+const miniModeLabel = document.querySelector("#mini-mode-label");
 const miniMuteButton = document.querySelector("#mini-mute");
 const miniMuteLabel = document.querySelector("#mini-mute-label");
 const muteButton = document.querySelector("#mute-button");
 const muteLabel = document.querySelector("#mute-label");
 const status = document.querySelector("#player-status");
 let selectedTrack = -1;
+let shuffleMode = false;
+let shuffleQueue = [];
 let seeking = false;
 audio.muted = true;
 
@@ -58,6 +62,15 @@ function updateMuteState() {
   miniMuteLabel.textContent = soundOn ? "SOUND ON" : "MUTED";
 }
 
+function updatePlaybackMode() {
+  miniModeButton.setAttribute("aria-pressed", String(shuffleMode));
+  miniModeButton.title = shuffleMode ? "Shuffle playback" : "Sequential playback";
+  miniModeLabel.textContent = shuffleMode ? "SHUF" : "SEQ";
+  if (selectedTrack >= 0) {
+    miniTrackPosition.textContent = `track ${selectedTrack + 1} of ${tracks.length} · ${shuffleMode ? "shuffle" : "sequential"}`;
+  }
+}
+
 async function playTrack(index) {
   if (!Number.isInteger(index) || !tracks[index]) return;
 
@@ -67,7 +80,7 @@ async function playTrack(index) {
     audio.load();
     nowPlaying.textContent = tracks[index].title;
     miniTrackTitle.textContent = tracks[index].title;
-    miniTrackPosition.textContent = `track ${index + 1} of ${tracks.length} · looping`;
+    miniTrackPosition.textContent = `track ${index + 1} of ${tracks.length} · ${shuffleMode ? "shuffle" : "sequential"}`;
     currentTime.textContent = "0:00";
     duration.textContent = "0:00";
     seekSlider.value = "0";
@@ -89,7 +102,11 @@ async function playTrack(index) {
 }
 
 trackButtons.forEach((button) => {
-  button.addEventListener("click", () => playTrack(Number(button.dataset.track)));
+  button.addEventListener("click", () => {
+    const index = Number(button.dataset.track);
+    if (index !== selectedTrack) shuffleQueue = [];
+    playTrack(index);
+  });
 });
 
 function togglePlayback() {
@@ -97,12 +114,29 @@ function togglePlayback() {
 }
 
 function playNextTrack() {
-  playTrack((selectedTrack + 1) % tracks.length);
+  if (shuffleMode && shuffleQueue.length === 0) {
+    shuffleQueue = tracks.map((_, index) => index).filter((index) => index !== selectedTrack);
+    for (let index = shuffleQueue.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [shuffleQueue[index], shuffleQueue[randomIndex]] = [shuffleQueue[randomIndex], shuffleQueue[index]];
+    }
+  }
+
+  const nextIndex = shuffleMode
+    ? shuffleQueue.shift()
+    : (selectedTrack + 1) % tracks.length;
+  playTrack(nextIndex);
 }
 
 mainPlayButton.addEventListener("click", togglePlayback);
 miniPlayButton.addEventListener("click", togglePlayback);
 miniNextButton.addEventListener("click", playNextTrack);
+miniModeButton.addEventListener("click", () => {
+  shuffleMode = !shuffleMode;
+  shuffleQueue = [];
+  updatePlaybackMode();
+  status.textContent = shuffleMode ? "Shuffle playback enabled." : "Sequential playback enabled.";
+});
 
 muteButton.addEventListener("click", () => {
   audio.muted = !audio.muted;
@@ -152,4 +186,5 @@ seekSlider.addEventListener("change", () => {
 });
 
 updateMuteState();
+updatePlaybackMode();
 playTrack(0);
