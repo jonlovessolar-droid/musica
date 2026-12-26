@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="googlebot" content="noindex, nofollow">
+    <meta name="description" content="Album 2027 music downloads for Digital Jon.">
+    <meta name="theme-color" content="#080b0f">
+    <title>Album 2027 Downloads — Digital Jon</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #080b0f;
+        --panel: #10161b;
+        --line: #273139;
+        --muted: #9aa8ad;
+        --paper: #f1f3eb;
+        --teal: #12c8b7;
+        --gold: #f4cf58;
+        font-family: "Space Grotesk", system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: radial-gradient(ellipse at 50% 0, #12302e, var(--ink) 52%); color: var(--paper); }
+      main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 72px; }
+      .pay-panel { padding: clamp(24px, 6vw, 48px); border: 1px solid #34706a; background: linear-gradient(145deg, rgba(18, 48, 46, .96), rgba(16, 22, 27, .98)); box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+      .eyebrow { margin: 0 0 12px; color: var(--gold); font: 11px/1.5 ui-monospace, monospace; letter-spacing: .16em; }
+      h1 { margin: 0; font-size: clamp(42px, 10vw, 72px); line-height: .98; letter-spacing: -.06em; }
+      h1 span { color: var(--teal); }
+      .home-nav { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+      .home-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid #5997ff; background: #2867cc; color: #fff; font: 700 11px ui-monospace, monospace; letter-spacing: .08em; text-decoration: none; }
+      .home-button:hover, .home-button:focus-visible { background: #397ff0; outline: 2px solid var(--paper); outline-offset: 3px; }
+      .instructions { max-width: 560px; margin: 22px 0 26px; color: #d3ddda; font-size: 16px; line-height: 1.65; }
+      .pay-button { display: inline-flex; min-height: 52px; align-items: center; gap: 12px; padding: 0 23px; background: var(--gold); color: #15140d; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
+      .pay-button:hover, .pay-button:focus-visible { background: #ffe487; outline: 2px solid var(--paper); outline-offset: 3px; }
+      .downloads { margin-top: 42px; }
+      .downloads-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+      h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
+      #track-count, #download-status { color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
+      #audio-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+      #audio-list a { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); text-decoration: none; }
+      #audio-list a:hover, #audio-list a:focus-visible { border-color: var(--teal); color: var(--teal); outline: none; }
+      #audio-list a span:last-child { color: var(--gold); font: 11px ui-monospace, monospace; white-space: nowrap; }
+      #download-status { margin-top: 18px; }
+      footer { margin-top: 30px; color: #738286; font: 10px/1.6 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      @media (max-width: 480px) {
+        main { padding-top: 20px; }
+        .instructions { font-size: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav class="home-nav" aria-label="Home navigation">
+        <a class="home-button" href="../../index.html">RETURN HOME</a>
+      </nav>
+      <section class="pay-panel" aria-labelledby="pay-title">
+        <p class="eyebrow">DIGITAL JON / ALBUM 2027</p>
+        <h1 id="pay-title">PAY HERE<br><span>$7.70 USD</span></h1>
+        <p class="instructions">Bookmark this page so you can return for the latest music downloads after payment. Select <strong>PAY NOW</strong> to complete your payment, then come back here to download the tracks below.</p>
+        <a class="pay-button" href="https://cash.app/pay/link/a4y7s2f2" target="_blank" rel="noopener noreferrer">PAY NOW <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="downloads" aria-labelledby="downloads-title">
+        <div class="downloads-heading">
+          <h2 id="downloads-title">Album downloads</h2>
+          <span id="track-count"></span>
+        </div>
+        <ul id="audio-list" aria-label="Downloadable audio tracks"></ul>
+        <p id="download-status" role="status" aria-live="polite">Loading available tracks…</p>
+      </section>
+      <nav class="home-nav" aria-label="Home navigation">
+        <a class="home-button" href="../../index.html">RETURN HOME ↑</a>
+      </nav>
+      <footer>Bookmark this page for future album updates.</footer>
+    </main>
+    <script>
+      const audioList = document.querySelector("#audio-list");
+      const trackCount = document.querySelector("#track-count");
+      const downloadStatus = document.querySelector("#download-status");
+
+      async function loadAlbumTracks() {
+        try {
+          const response = await fetch("../audio/manifest.json", { cache: "no-store" });
+          if (!response.ok) throw new Error(`Audio manifest request failed (${response.status})`);
+
+          const tracks = await response.json();
+          const validTracks = Array.isArray(tracks) && tracks.every((track) =>
+            track
+            && typeof track.filename === "string"
+            && track.filename.toLowerCase().endsWith(".mp3")
+            && !track.filename.includes("/")
+            && !track.filename.includes("\\")
+            && typeof track.title === "string");
+          if (!validTracks) throw new Error("Audio manifest has an invalid format");
+
+          if (tracks.length === 0) {
+            downloadStatus.textContent = "No downloadable MP3 files are available yet.";
+            return;
+          }
+
+          const links = tracks.map((track) => {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = `../audio/${encodeURIComponent(track.filename)}`;
+            link.download = track.filename;
+
+            const title = document.createElement("span");
+            title.textContent = track.title;
+            const download = document.createElement("span");
+            download.textContent = "DOWNLOAD ↓";
+            link.append(title, download);
+            item.append(link);
+            return item;
+          });
+
+          audioList.replaceChildren(...links);
+          trackCount.textContent = `${tracks.length} TRACKS`;
+          downloadStatus.textContent = "Choose a track to download.";
+        } catch (error) {
+          console.error("Unable to load album downloads:", error);
+          downloadStatus.textContent = "Album downloads could not be loaded. Please reload this page to try again.";
+        }
+      }
+
+      loadAlbumTracks();
+    </script>
+  </body>
+</html>

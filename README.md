@@ -15,6 +15,7 @@ Open [http://localhost:3000](http://localhost:3000). Set `PORT` to use a differe
 ## Customize
 
 - Add or remove MP3s under `public/audio/`; the app refreshes the generated track manifest on each load and sorts the playlist by filename.
+- Add photos under `public/images/` and update `radioScreenImages` in `script.js` to include them in the radio-screen slideshow, which advances every 13 seconds. The radio screen links to https://itgurujon.com.
 - The mute switch saves its setting in a one-year cookie for the current browser. Cookies do not sync settings across devices.
 - The GitHub Pages workflow regenerates `public/audio/manifest.json` on each deployment. For other static hosts, run `node scripts/generate-audio-manifest.mjs` before publishing.
 - Add official store or streaming destinations in the Buy Links section in `index.html`.

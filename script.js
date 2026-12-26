@@ -17,8 +17,17 @@ const miniMuteLabel = document.querySelector("#mini-mute-label");
 const muteButton = document.querySelector("#mute-button");
 const muteLabel = document.querySelector("#mute-label");
 const status = document.querySelector("#player-status");
+const radioScreenImage = document.querySelector("#radio-screen-image");
 const waveformBars = [...document.querySelectorAll(".waveform i")];
 const miniWaveLine = document.querySelector(".mini-wave-line");
+const radioScreenImages = [
+  "cowboy jon 400.png",
+  "cowboyjon-face.jpeg",
+  "me and emira.jpg",
+  "studio.jpg",
+  "thinker b and w.jpg",
+  "vegas.jpg",
+];
 let tracks = [];
 let trackButtons = [];
 let selectedTrack = -1;
@@ -30,6 +39,7 @@ let analyser;
 let frequencyData;
 let timeDomainData;
 let visualizationFrame = 0;
+let radioScreenImageIndex = 0;
 const mutePreference = document.cookie.match(/(?:^|;\s*)player-muted=(true|false)(?:;|$)/);
 audio.muted = mutePreference ? mutePreference[1] === "true" : false;
 
@@ -253,6 +263,11 @@ function stopAudioVisualization() {
   miniWaveLine.setAttribute("d", "M0 14 H1440");
 }
 
+function rotateRadioScreenImage() {
+  radioScreenImageIndex = (radioScreenImageIndex + 1) % radioScreenImages.length;
+  radioScreenImage.src = `./public/images/${encodeURIComponent(radioScreenImages[radioScreenImageIndex])}`;
+}
+
 function updatePlaybackMode() {
   miniModeButton.setAttribute("aria-pressed", String(shuffleMode));
   miniModeButton.setAttribute("aria-label", `Playback mode: ${shuffleMode ? "shuffle" : "sequential"}`);
@@ -382,4 +397,5 @@ seekSlider.addEventListener("change", () => {
 
 updateMuteState();
 updatePlaybackMode();
+window.setInterval(rotateRadioScreenImage, 13000);
 loadTracks();
