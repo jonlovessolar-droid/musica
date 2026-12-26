@@ -25,7 +25,38 @@
         </nav>
         <a class="header-button" href="#previews"><span class="live-dot"></span> Tune in</a>
       </header>
+    </div>
 
+    <section class="mini-player" aria-label="Music mini player">
+        <div class="mini-visualizer" aria-hidden="true">
+          <svg viewBox="0 0 1440 28" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="mini-wave-gradient" x1="0" x2="1">
+                <stop offset="0" stop-color="#12c8b7"></stop>
+                <stop offset=".52" stop-color="#73f5df"></stop>
+                <stop offset="1" stop-color="#f4cf58"></stop>
+              </linearGradient>
+            </defs>
+            <path class="mini-wave-line" d="M0 14 H64 L76 14 L86 9 L96 19 L106 4 L116 24 L126 10 L136 17 L146 14 H220 L230 14 L240 7 L250 21 L260 3 L270 25 L280 10 L290 17 L300 14 H374 L384 14 L394 9 L404 19 L414 4 L424 24 L434 10 L444 17 L454 14 H528 L538 14 L548 7 L558 21 L568 3 L578 25 L588 10 L598 17 L608 14 H682 L692 14 L702 9 L712 19 L722 4 L732 24 L742 10 L752 17 L762 14 H836 L846 14 L856 7 L866 21 L876 3 L886 25 L896 10 L906 17 L916 14 H990 L1000 14 L1010 9 L1020 19 L1030 4 L1040 24 L1050 10 L1060 17 L1070 14 H1144 L1154 14 L1164 7 L1174 21 L1184 3 L1194 25 L1204 10 L1214 17 L1224 14 H1298 L1308 14 L1318 9 L1328 19 L1338 4 L1348 24 L1358 10 L1368 17 L1378 14 H1440"></path>
+            <path class="mini-lightning" d="M722 2 L710 14 H719 L714 26 L731 11 H722 L727 2 Z"></path>
+          </svg>
+        </div>
+        <div class="mini-player-content">
+          <div class="mini-track-meta">
+            <span class="mini-track-kicker"><span class="live-dot"></span> DIGITAL JON / ROTATION</span>
+            <strong class="mini-track-title" id="mini-track-title">Choose a track</strong>
+            <span class="mini-track-position" id="mini-track-position">starting muted · 3-track loop</span>
+          </div>
+          <div class="mini-player-controls">
+            <button class="mini-control mini-play-control" id="mini-play" type="button" aria-label="Play playlist"><span aria-hidden="true">▶</span></button>
+            <button class="mini-control mini-next-control" id="mini-next" type="button" aria-label="Next track"><span aria-hidden="true">⏭</span></button>
+            <button class="mini-control mini-mute-control" id="mini-mute" type="button" aria-label="Turn sound on"><span aria-hidden="true">◖</span><span class="mini-mute-label" id="mini-mute-label">MUTED</span></button>
+            <a class="mini-buy-button" href="https://cash.app/pay/link/a4y7s2f2" target="_blank" rel="noopener noreferrer">BUY NOW <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+    </section>
+
+    <div class="page-shell">
       <main>
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
@@ -61,27 +92,27 @@
               <p class="eyebrow">01 / The listening room</p>
               <h2 id="preview-title">Pick a track.<br><span>Catch a feeling.</span></h2>
             </div>
-            <p class="section-note">A few signals from the studio. Press play to preview — use the mute switch whenever you like.</p>
+            <p class="section-note">A few signals from the studio. Start the mini player to hear the full rotation, or pick a preview below.</p>
           </div>
           <div class="track-layout">
             <div class="track-list">
               <article class="track-card track-card-featured">
                 <div class="track-number">01</div>
-                <div class="track-art art-teal" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 01</span></div>
-                <div class="track-info"><span class="track-tag">STUDIO PREVIEW</span><h3>Movin’ &amp; Groovin’</h3><p>Digital Jon <span>·</span> Original</p></div>
-                <button class="play-button" type="button" data-track="0" aria-label="Play Movin’ & Groovin’ preview"><span class="play-icon" aria-hidden="true">▶</span></button>
+                <div class="track-art art-gold" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 01</span></div>
+                <div class="track-info"><span class="track-tag">EXTENDED MIX</span><h3>409 — PreClean</h3><p>Digital Jon <span>·</span> DJ Extended Mix</p></div>
+                <button class="play-button" type="button" data-track="0" aria-label="Play 409 — PreClean preview"><span class="play-icon" aria-hidden="true">▶</span></button>
               </article>
               <article class="track-card">
                 <div class="track-number">02</div>
-                <div class="track-art art-gold" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 02</span></div>
-                <div class="track-info"><span class="track-tag">EXTENDED MIX</span><h3>409 — PreClean</h3><p>Digital Jon <span>·</span> DJ Extended Mix</p></div>
-                <button class="play-button" type="button" data-track="1" aria-label="Play 409 — PreClean preview"><span class="play-icon" aria-hidden="true">▶</span></button>
+                <div class="track-art art-night" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 02</span></div>
+                <div class="track-info"><span class="track-tag">STUDIO PREVIEW</span><h3>Beach Holiday Nights</h3><p>Digital Jon <span>·</span> Original</p></div>
+                <button class="play-button" type="button" data-track="1" aria-label="Play Beach Holiday Nights preview"><span class="play-icon" aria-hidden="true">▶</span></button>
               </article>
               <article class="track-card">
                 <div class="track-number">03</div>
-                <div class="track-art art-night" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 03</span></div>
-                <div class="track-info"><span class="track-tag">STUDIO PREVIEW</span><h3>Beach Holiday Nights</h3><p>Digital Jon <span>·</span> Original</p></div>
-                <button class="play-button" type="button" data-track="2" aria-label="Play Beach Holiday Nights preview"><span class="play-icon" aria-hidden="true">▶</span></button>
+                <div class="track-art art-teal" aria-hidden="true"><span class="art-sun"></span><span class="art-ring"></span><span class="art-label">DJ / 03</span></div>
+                <div class="track-info"><span class="track-tag">STUDIO PREVIEW</span><h3>Movin’ &amp; Groovin’</h3><p>Digital Jon <span>·</span> Original</p></div>
+                <button class="play-button" type="button" data-track="2" aria-label="Play Movin’ & Groovin’ preview"><span class="play-icon" aria-hidden="true">▶</span></button>
               </article>
             </div>
             <aside class="player-panel" aria-label="Music preview player">
@@ -95,12 +126,12 @@
               </div>
               <div class="player-actions">
                 <button class="main-play-button" id="main-play" type="button" aria-label="Play preview"><span aria-hidden="true">▶</span></button>
-                <button class="mute-button" id="mute-button" type="button" aria-pressed="false"><span class="volume-icon" aria-hidden="true">◖</span><span id="mute-label">SOUND ON</span></button>
+                <button class="mute-button" id="mute-button" type="button" aria-pressed="true"><span class="volume-icon" aria-hidden="true">◖</span><span id="mute-label">SOUND OFF</span></button>
               </div>
-              <p class="player-status" id="player-status" role="status" aria-live="polite">Select a track to start a preview.</p>
+              <p class="player-status" id="player-status" role="status" aria-live="polite">Start the mini player or select a track to listen.</p>
             </aside>
           </div>
-          <audio id="audio-player" preload="none"></audio>
+          <audio id="audio-player" preload="none" playsinline></audio>
         </section>
 
         <section class="buy-section section-block" id="buy-links" aria-labelledby="buy-title">

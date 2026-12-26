@@ -1,6 +1,6 @@
 # Digital Jon Radio
 
-A mobile-friendly static music promo site for Jon F. Ellis, with local MP3 previews, a mute switch, buy-link space, and an advertising slot.
+A mobile-friendly static music promo site for Jon F. Ellis, with a muted autoplaying mini player, alphabetically ordered looping MP3 previews, a mute switch, buy-link space, and an advertising slot.
 
 ## Run locally
 
