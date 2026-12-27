@@ -150,7 +150,19 @@
 
         <section class="sponsor-section section-block" id="sponsor" aria-labelledby="sponsor-title">
           <div class="sponsor-mark" aria-hidden="true"><span>YOUR</span><span>BRAND</span><span>HERE</span></div>
-          <div class="sponsor-copy"><p class="eyebrow">03 / A spot on the dial</p><h2 id="sponsor-title">Make some noise<br><span>with us.</span></h2><p>This space is ready for a sponsor, collaborator, or the next good thing you want listeners to discover.</p></div>
+          <div class="sponsor-copy">
+            <p class="eyebrow">03 / A spot on the dial</p>
+            <h2 id="sponsor-title">Make some noise<br><span>with us.</span></h2>
+            <p>This space is ready for a sponsor, collaborator, or the next good thing you want listeners to discover.</p>
+            <form class="sponsor-form" id="sponsor-inquiry-form">
+              <label class="sponsor-email-label" for="sponsor-email">YOUR EMAIL ADDRESS</label>
+              <div class="sponsor-form-row">
+                <input class="sponsor-email-input" id="sponsor-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                <button class="sponsor-email-submit" type="submit">EMAIL JON <span aria-hidden="true">↗</span></button>
+              </div>
+              <p class="sponsor-form-note" id="sponsor-form-note" role="status" aria-live="polite">Opens a prefilled email draft addressed to jon@itgurujon.com.</p>
+            </form>
+          </div>
           <span class="ad-label">SPONSOR SPOT / 01</span>
         </section>
       </main>
@@ -164,6 +176,41 @@
         <small>Copyright 2026 Jon F. Ellis aka DigitalJon aka DJ2PointOh</small>
         <small><a href="mailto:jon@itgurujon.com">Contact me for original music for your film</a></small>
       </div>
+    </div>
+    <div class="idle-saucer" id="idle-saucer" aria-hidden="true">
+      <svg viewBox="0 0 180 100">
+        <defs>
+          <linearGradient id="saucer-hull" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f8ffff"/>
+            <stop offset=".38" stop-color="#bcc8cf"/>
+            <stop offset=".72" stop-color="#687985"/>
+            <stop offset="1" stop-color="#eaf4f5"/>
+          </linearGradient>
+          <linearGradient id="saucer-dome" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e3ffff" stop-opacity=".96"/>
+            <stop offset=".48" stop-color="#82d8dd" stop-opacity=".76"/>
+            <stop offset="1" stop-color="#517b9d" stop-opacity=".94"/>
+          </linearGradient>
+          <radialGradient id="saucer-beam">
+            <stop offset="0" stop-color="#9afff0" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#9afff0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path d="M56 64 37 97h106l-19-33Z" fill="url(#saucer-beam)"/>
+        <ellipse cx="90" cy="61" rx="68" ry="19" fill="url(#saucer-hull)" stroke="#efffff" stroke-width="2"/>
+        <path d="M47 54c5-23 23-38 43-38s38 15 43 38Z" fill="url(#saucer-dome)" stroke="#f4ffff" stroke-width="2"/>
+        <path d="M61 49c7-13 17-21 29-24" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="90" cy="60" rx="53" ry="9" fill="none" stroke="#fff" stroke-opacity=".72"/>
+        <g fill="#eaffff">
+          <circle cx="40" cy="62" r="3.5"/>
+          <circle cx="59" cy="70" r="3.5"/>
+          <circle cx="82" cy="74" r="3.5"/>
+          <circle cx="105" cy="73" r="3.5"/>
+          <circle cx="127" cy="68" r="3.5"/>
+          <circle cx="143" cy="61" r="3.5"/>
+        </g>
+        <ellipse cx="90" cy="59" rx="75" ry="8" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="2"/>
+      </svg>
     </div>
   </body>
 </html>
