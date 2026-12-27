@@ -25,6 +25,10 @@
       body { margin: 0; background: radial-gradient(ellipse at 50% 0, #12302e, var(--ink) 52%); color: var(--paper); }
       main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 72px; }
       .pay-panel { padding: clamp(24px, 6vw, 48px); border: 1px solid #34706a; background: linear-gradient(145deg, rgba(18, 48, 46, .96), rgba(16, 22, 27, .98)); box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+      .pay-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .9fr); align-items: center; gap: 12px; }
+      .pay-copy { min-width: 0; }
+      .album-cover-art { width: 100%; margin: 0; }
+      .album-cover-art img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .42)); }
       .eyebrow { margin: 0 0 12px; color: var(--gold); font: 11px/1.5 ui-monospace, monospace; letter-spacing: .16em; }
       h1 { margin: 0; font-size: clamp(42px, 10vw, 72px); line-height: .98; letter-spacing: -.06em; }
       h1 span { color: var(--teal); }
@@ -70,8 +74,10 @@
       #audio-list a span:last-child { color: var(--gold); font: 11px ui-monospace, monospace; white-space: nowrap; }
       #download-status { margin-top: 18px; }
       footer { margin-top: 30px; color: #738286; font: 10px/1.6 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
-      @media (max-width: 480px) {
+      @media (max-width: 620px) {
         main { padding-top: 20px; }
+        .pay-hero { grid-template-columns: 1fr; gap: 0; }
+        .album-cover-art { width: min(100%, 380px); margin: 0 auto; }
         .instructions { font-size: 14px; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -86,8 +92,15 @@
       </nav>
       <section class="pay-panel" id="pay-here">
         <div>
-          <p class="eyebrow">DIGITAL JON / ALBUM 2027</p>
-          <h1 id="pay-title">PAY HERE<br><span>$7.70 USD</span></h1>
+          <div class="pay-hero">
+            <div class="pay-copy">
+              <p class="eyebrow">DIGITAL JON / ALBUM 2027</p>
+              <h1 id="pay-title">PAY HERE<br><span>$7.70 USD</span></h1>
+            </div>
+            <figure class="album-cover-art">
+              <img src="../images/album-2027-cover.svg" alt="Futuristic 2027 - DJ2Point.0h album cover with a compact disc sliding out from the side.">
+            </figure>
+          </div>
           <p class="instructions"><span>IMPORTANT!</span> Please submit your email below to get your download key, and Bookmark this Download page before clicking PAY NOW.</p>
           <form class="email-form" id="album-email-form">
             <label class="email-label" for="album-email">EMAIL THE ALBUM LINK AND KEY TO YOURSELF</label>
