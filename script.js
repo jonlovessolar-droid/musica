@@ -168,7 +168,8 @@ async function loadTracks() {
 
     renderTrackList();
     updatePlaybackMode();
-    await playTrack(0);
+    miniTrackPosition.textContent = `${tracks.length} tracks available · sequential`;
+    status.textContent = "Audio library ready. Press play or choose a track to begin.";
   } catch (error) {
     showTrackMessage("Could not refresh tracks. Reload the page to try again.");
     miniTrackTitle.textContent = "Audio library unavailable";
