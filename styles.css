@@ -210,6 +210,14 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
 .sponsor-email-submit:hover, .sponsor-email-submit:focus-visible { border-color: var(--teal); background: #1b403b; outline: 2px solid var(--paper); outline-offset: 2px; }
 .sponsor-form-note { min-height: 15px; margin: 8px 0 0; color: #829796; font-size: 9px; line-height: 1.5; }
 .ad-label { position: absolute; top: 18px; right: 22px; color: #637073; font-size: 8px; }
+.freebie-section { display: grid; grid-template-columns: 190px 1fr; gap: 45px; align-items: center; min-height: 250px; margin-bottom: 32px; padding: 48px; border: 1px solid #293237; background: radial-gradient(ellipse at 0 100%, rgba(18,200,183,.1), transparent 48%), linear-gradient(110deg, #11181c, #0a1013 74%); }
+.freebie-mark { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 150px; height: 150px; border: 1px solid rgba(244,207,88,.66); border-radius: 50%; background: radial-gradient(circle, rgba(244,207,88,.12), transparent 68%); color: var(--gold); transform: rotate(8deg); }
+.freebie-mark span { font-size: 70px; font-weight: 700; line-height: .9; }
+.freebie-mark small { margin-top: 8px; color: #8ca19d; font: 8px var(--mono); letter-spacing: .16em; }
+.freebie-copy h2 { font-size: clamp(36px, 4vw, 48px); }
+.freebie-copy > p:not(.eyebrow) { max-width: 660px; margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+.freebie-copy a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.freebie-copy a:hover { color: var(--gold); }
 
 .site-footer { display: flex; align-items: center; justify-content: space-between; min-height: 82px; border-top: 1px solid rgba(255,255,255,.1); }
 .footer-brand { display: flex; align-items: center; gap: 10px; color: #a9b5b4; font: 9px var(--mono); letter-spacing: .13em; }
@@ -310,6 +318,12 @@ h2 { margin-bottom: 0; font-size: clamp(38px, 5vw, 57px); font-weight: 600; line
   .sponsor-mark { width: 88px; height: 88px; padding-left: 14px; font-size: 10px; }
   .sponsor-copy h2 { font-size: 37px; }
   .sponsor-copy > p:not(.eyebrow) { font-size: 11px; }
+  .freebie-section { grid-template-columns: 94px 1fr; gap: 22px; min-height: 230px; padding: 34px 18px; }
+  .freebie-mark { width: 88px; height: 88px; }
+  .freebie-mark span { font-size: 44px; }
+  .freebie-mark small { font-size: 6px; }
+  .freebie-copy h2 { font-size: 37px; }
+  .freebie-copy > p:not(.eyebrow) { font-size: 11px; }
   .ad-label { top: 12px; right: 14px; font-size: 7px; }
   .site-footer { gap: 10px; min-height: 80px; }
   .footer-brand { gap: 6px; font-size: 7px; }

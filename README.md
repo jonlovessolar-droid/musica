@@ -1,6 +1,6 @@
 # Digital Jon Radio
 
-A mobile-friendly static music promo site for Jon F. Ellis, with a user-started, unmuted-by-default mini player, audio-reactive visualizations, sequential or shuffled looping MP3 previews, playback volume controls, a mute switch, an inactivity-triggered flying saucer, and a mailto-based advertising inquiry form.
+A mobile-friendly static music promo site for Jon F. Ellis, with a user-started, unmuted-by-default mini player, audio-reactive visualizations, sequential or shuffled looping MP3 previews, playback volume controls, a mute switch, an inactivity-triggered flying saucer, a mailto-based advertising inquiry form, and a freebie subscription link.
 
 ## Run locally
 
