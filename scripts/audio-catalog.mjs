@@ -6,6 +6,7 @@ const knownTitles = new Map([
   ["beach-holiday-nights.mp3", "Beach Holiday Nights"],
   ["movin-and-groovin.mp3", "Movin’ & Groovin’"],
 ]);
+const excludedFilenames = new Set(["306 You're the Dog.mp3"]);
 
 function titleFromFilename(filename) {
   const stem = filename.replace(/\.[^.]+$/, "");
@@ -17,7 +18,9 @@ export async function getAudioTracks(audioDirectory) {
   const entries = await readdir(audioDirectory, { withFileTypes: true });
 
   return entries
-    .filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === ".mp3")
+    .filter((entry) => entry.isFile()
+      && extname(entry.name).toLowerCase() === ".mp3"
+      && !excludedFilenames.has(entry.name))
     .map((entry) => ({
       filename: entry.name,
       title: knownTitles.get(entry.name) ?? titleFromFilename(entry.name),

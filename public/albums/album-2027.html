@@ -25,6 +25,10 @@
       body { margin: 0; background: radial-gradient(ellipse at 50% 0, #12302e, var(--ink) 52%); color: var(--paper); }
       main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 72px; }
       .pay-panel { padding: clamp(24px, 6vw, 48px); border: 1px solid #34706a; background: linear-gradient(145deg, rgba(18, 48, 46, .96), rgba(16, 22, 27, .98)); box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+      .pay-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .9fr); align-items: center; gap: 12px; }
+      .pay-copy { min-width: 0; }
+      .album-cover-art { width: 100%; margin: 0; }
+      .album-cover-art img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .42)); }
       .eyebrow { margin: 0 0 12px; color: var(--gold); font: 11px/1.5 ui-monospace, monospace; letter-spacing: .16em; }
       h1 { margin: 0; font-size: clamp(42px, 10vw, 72px); line-height: .98; letter-spacing: -.06em; }
       h1 span { color: var(--teal); }
@@ -48,7 +52,7 @@
         100% { opacity: 0; }
       }
       .instructions { max-width: 560px; margin: 22px 0 26px; color: #d3ddda; font-size: 16px; line-height: 1.65; }
-      .pay-button { display: inline-flex; min-height: 52px; align-items: center; gap: 12px; margin-left: auto; padding: 0 23px; background: var(--gold); color: #15140d; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
+      .pay-button { display: inline-flex; min-height: 70px; align-items: center; gap: 16px; margin-left: auto; padding: 0 31px; background: var(--gold); color: #15140d; font-size: 21px; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
       .pay-button:hover, .pay-button:focus-visible { background: #ffe487; outline: 2px solid var(--paper); outline-offset: 3px; }
       .download-gate { margin-top: 42px; }
       .download-gate-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
@@ -64,14 +68,21 @@
       .downloads-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
       h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
       #track-count, #download-status { color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
+      .full-album-download { margin-bottom: 20px; padding: 18px 20px; border: 1px solid rgba(244, 207, 88, .66); background: linear-gradient(110deg, rgba(244, 207, 88, .1), rgba(16, 22, 27, .96)); }
+      .full-album-download p { margin: 0 0 14px; color: #d3ddda; font-size: 13px; line-height: 1.6; }
+      .full-album-download a { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 20px; background: var(--gold); color: #15140d; font: 700 12px ui-monospace, monospace; text-decoration: none; }
+      .full-album-download a:hover, .full-album-download a:focus-visible { background: #ffe487; outline: 2px solid var(--paper); outline-offset: 3px; }
       #audio-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
       #audio-list a { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); text-decoration: none; }
       #audio-list a:hover, #audio-list a:focus-visible { border-color: var(--teal); color: var(--teal); outline: none; }
       #audio-list a span:last-child { color: var(--gold); font: 11px ui-monospace, monospace; white-space: nowrap; }
       #download-status { margin-top: 18px; }
       footer { margin-top: 30px; color: #738286; font: 10px/1.6 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
-      @media (max-width: 480px) {
+      @media (max-width: 620px) {
         main { padding-top: 20px; }
+        .pay-hero { grid-template-columns: 1fr; gap: 0; }
+        .album-cover-art { width: min(100%, 380px); margin: 0 auto; }
+        .pay-button { flex: 1 1 100%; width: 100%; justify-content: center; margin-left: 0; padding: 0 12px; font-size: clamp(13px, 4vw, 21px); }
         .instructions { font-size: 14px; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -86,8 +97,15 @@
       </nav>
       <section class="pay-panel" id="pay-here">
         <div>
-          <p class="eyebrow">DIGITAL JON / ALBUM 2027</p>
-          <h1 id="pay-title">PAY HERE<br><span>$7.70 USD</span></h1>
+          <div class="pay-hero">
+            <div class="pay-copy">
+              <p class="eyebrow">DIGITAL JON / ALBUM 2027</p>
+              <h1 id="pay-title">PAY HERE<br><span>$7.70 USD</span></h1>
+            </div>
+            <figure class="album-cover-art">
+              <img src="../images/album-2027-cover.svg" alt="Futuristic 2027 - DJ2Point.0h album cover with a compact disc sliding out from the side.">
+            </figure>
+          </div>
           <p class="instructions"><span>IMPORTANT!</span> Please submit your email below to get your download key, and Bookmark this Download page before clicking PAY NOW.</p>
           <form class="email-form" id="album-email-form">
             <label class="email-label" for="album-email">EMAIL THE ALBUM LINK AND KEY TO YOURSELF</label>
@@ -102,7 +120,7 @@
           </div>
           <div class="payment-actions">
             <button class="home-button bookmark-button" id="bookmark-button" type="button">BOOKMARK THIS DOWNLOADS PAGE</button>
-            <a class="pay-button" href="https://cash.app/pay/link/a4y7s2f2" target="_blank" rel="noopener noreferrer">PAY NOW <span aria-hidden="true">↗</span></a>
+            <a class="pay-button" href="https://cash.app/pay/link/a4y7s2f2" target="_blank" rel="noopener noreferrer">PAY NOW OR DONATE <span aria-hidden="true">↗</span></a>
           </div>
           <p class="bookmark-instructions" id="bookmark-instructions" role="status" aria-live="polite" hidden></p>
         </div>
@@ -124,6 +142,10 @@
           <h2 id="downloads-title">Album downloads</h2>
           <span id="track-count"></span>
         </div>
+        <div class="full-album-download" hidden>
+          <p>Click the link below to download the compressed zip file with all the current tracks on the album. Note that this file will get refreshed a few times during the year with bonus tracks! - Love, Jon</p>
+          <a href="2027-dj2point0h-jonfellis.zip" download>Download Entire Album</a>
+        </div>
         <ul id="audio-list" aria-label="Downloadable audio tracks"></ul>
         <p id="download-status" role="status" aria-live="polite">Downloads are locked until you confirm payment.</p>
       </section>
@@ -137,6 +159,7 @@
       const trackCount = document.querySelector("#track-count");
       const downloadStatus = document.querySelector("#download-status");
       const albumDownloads = document.querySelector("#album-downloads");
+      const fullAlbumDownload = document.querySelector(".full-album-download");
       const downloadGateButton = document.querySelector("#download-gate-button");
       const purchaseKeyInput = document.querySelector("#purchase-key");
       const downloadGateNote = document.querySelector("#download-gate-note");
@@ -268,6 +291,7 @@
           return;
         }
 
+        fullAlbumDownload.hidden = false;
         albumDownloads.inert = false;
         albumDownloads.removeAttribute("aria-hidden");
         albumDownloads.classList.remove("is-locked");

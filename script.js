@@ -24,6 +24,10 @@ const trackMetadata = document.querySelector("#track-metadata");
 const playerDisplay = document.querySelector(".player-display");
 const visualizationToggle = document.querySelector("#visualization-toggle");
 const visualizationLabel = document.querySelector("#visualization-label");
+const idleSaucer = document.querySelector("#idle-saucer");
+const sponsorInquiryForm = document.querySelector("#sponsor-inquiry-form");
+const sponsorEmailInput = document.querySelector("#sponsor-email");
+const sponsorFormNote = document.querySelector("#sponsor-form-note");
 const status = document.querySelector("#player-status");
 const radioScreenImage = document.querySelector("#radio-screen-image");
 const waveformBars = [...document.querySelectorAll(".waveform > i")];
@@ -75,8 +79,97 @@ function showTrackMessage(message) {
   trackList.replaceChildren(notice);
 }
 
+function artworkValue(seed, salt) {
+  let value = (seed + Math.imul(salt + 1, 0x9e3779b9)) >>> 0;
+  value = Math.imul(value ^ (value >>> 16), 0x7feb352d);
+  value = Math.imul(value ^ (value >>> 15), 0x846ca68b);
+  return ((value ^ (value >>> 16)) >>> 0) / 4294967296;
+}
+
+function artworkSeed(track, index) {
+  let seed = 2166136261;
+  for (const character of `${track.filename}:${index}`) {
+    seed = Math.imul(seed ^ character.charCodeAt(0), 16777619);
+  }
+  return seed >>> 0;
+}
+
+function createSvgNode(name, attributes = {}) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [attribute, value] of Object.entries(attributes)) {
+    node.setAttribute(attribute, String(value));
+  }
+  return node;
+}
+
+function createTrackArtwork(track, index) {
+  const seed = artworkSeed(track, index);
+  const gradientId = `track-art-gradient-${index}-${seed.toString(16)}`;
+  const colors = ["#12c8b7", "#f4cf58", "#73f5df", "#82baff", "#d9a2ff", "#ff9dc9"];
+  const art = document.createElement("div");
+  art.className = "track-art";
+  art.setAttribute("aria-hidden", "true");
+
+  const svg = createSvgNode("svg", { viewBox: "0 0 72 72", focusable: "false" });
+  svg.classList.add("track-art-visual");
+  svg.style.setProperty("--art-float-duration", `${3.4 + artworkValue(seed, 1) * 2.8}s`);
+  svg.style.setProperty("--art-float-delay", `${-artworkValue(seed, 2) * 4}s`);
+
+  const defs = createSvgNode("defs");
+  const gradient = createSvgNode("linearGradient", { id: gradientId, x1: "0", y1: "0", x2: "1", y2: "1" });
+  const backgroundColors = ["#071315", "#10222a", "#171626"];
+  backgroundColors.forEach((color, stopIndex) => {
+    gradient.append(createSvgNode("stop", {
+      offset: `${(stopIndex / (backgroundColors.length - 1)) * 100}%`,
+      "stop-color": color,
+    }));
+  });
+  defs.append(gradient);
+  svg.append(defs);
+  svg.append(createSvgNode("rect", { width: 72, height: 72, fill: `url(#${gradientId})` }));
+
+  const orbitRadius = 19 + artworkValue(seed, 3) * 9;
+  svg.append(createSvgNode("circle", {
+    class: "track-art-halo",
+    cx: 36 + (artworkValue(seed, 4) - 0.5) * 14,
+    cy: 33 + (artworkValue(seed, 5) - 0.5) * 14,
+    r: orbitRadius,
+    stroke: artworkValue(seed, 6) > 0.5 ? "#12c8b7" : "#f4cf58",
+  }));
+  svg.append(createSvgNode("path", {
+    class: "track-art-orbit",
+    d: `M${7 + artworkValue(seed, 7) * 8} ${17 + artworkValue(seed, 8) * 34} Q36 ${2 + artworkValue(seed, 9) * 18} ${65 - artworkValue(seed, 10) * 8} ${19 + artworkValue(seed, 11) * 30}`,
+    stroke: artworkValue(seed, 12) > 0.5 ? "#73f5df" : "#f4cf58",
+  }));
+
+  for (let boltIndex = 0; boltIndex < 3; boltIndex += 1) {
+    const salt = 20 + boltIndex * 12;
+    const x = 9 + artworkValue(seed, salt) * 52;
+    const y = 10 + artworkValue(seed, salt + 1) * 42;
+    const direction = artworkValue(seed, salt + 2) > 0.5 ? 1 : -1;
+    const length = 8 + artworkValue(seed, salt + 3) * 5;
+    const color = colors[Math.floor(artworkValue(seed, salt + 4) * colors.length)];
+    const lightning = createSvgNode("g", { class: "track-lightning" });
+    lightning.style.setProperty("--bolt-color", color);
+    lightning.style.setProperty("--bolt-duration", `${2.1 + artworkValue(seed, salt + 5) * 3.2}s`);
+    lightning.style.setProperty("--bolt-delay", `${-artworkValue(seed, salt + 6) * 4}s`);
+    lightning.style.setProperty("--bolt-drift-x", `${(artworkValue(seed, salt + 7) - 0.5) * 10}px`);
+    lightning.style.setProperty("--bolt-drift-y", `${(artworkValue(seed, salt + 8) - 0.5) * 8}px`);
+    lightning.append(createSvgNode("path", {
+      d: `M${x} ${y} l${direction * length * 0.45} ${-length} l${-direction * length * 0.15} ${length * 0.57} l${direction * length * 0.76} ${-length * 0.06} l${-direction * length} ${length * 1.3} l${direction * length * 0.18} ${-length * 0.46} l${-direction * length * 0.62} ${length * 0.04} Z`,
+    }));
+    svg.append(lightning);
+  }
+
+  const label = createSvgNode("text", { x: 6, y: 66 });
+  label.classList.add("track-art-label");
+  label.textContent = `DJ / ${String(index + 1).padStart(2, "0")}`;
+  svg.append(label);
+  art.append(svg);
+  return art;
+}
+
 function renderTrackList() {
-  const artwork = ["art-gold", "art-night", "art-teal"];
   const cards = document.createDocumentFragment();
   trackButtons = [];
 
@@ -88,19 +181,7 @@ function renderTrackList() {
     number.className = "track-number";
     number.textContent = String(index + 1).padStart(2, "0");
 
-    const art = document.createElement("div");
-    art.className = `track-art ${artwork[index % artwork.length]}`;
-    art.setAttribute("aria-hidden", "true");
-    for (const [className, text] of [
-      ["art-sun", ""],
-      ["art-ring", ""],
-      ["art-label", `DJ / ${String(index + 1).padStart(2, "0")}`],
-    ]) {
-      const detail = document.createElement("span");
-      detail.className = className;
-      detail.textContent = text;
-      art.append(detail);
-    }
+    const art = createTrackArtwork(track, index);
 
     const info = document.createElement("div");
     info.className = "track-info";
@@ -168,7 +249,8 @@ async function loadTracks() {
 
     renderTrackList();
     updatePlaybackMode();
-    await playTrack(0);
+    miniTrackPosition.textContent = `${tracks.length} tracks available · sequential`;
+    status.textContent = "Audio library ready. Press play or choose a track to begin.";
   } catch (error) {
     showTrackMessage("Could not refresh tracks. Reload the page to try again.");
     miniTrackTitle.textContent = "Audio library unavailable";
@@ -334,6 +416,64 @@ function updateVisualizationMode() {
   visualizationToggle.title = `Change visualization (currently ${mode.label})`;
 }
 
+const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+let inactivityTimer;
+let saucerWanderTimer;
+
+function moveIdleSaucer() {
+  const margin = 16;
+  const maxLeft = Math.max(margin, window.innerWidth - idleSaucer.offsetWidth - margin);
+  const maxTop = Math.max(margin, window.innerHeight - idleSaucer.offsetHeight - margin);
+  idleSaucer.style.left = `${margin + Math.random() * (maxLeft - margin)}px`;
+  idleSaucer.style.top = `${margin + Math.random() * (maxTop - margin)}px`;
+}
+
+function wanderIdleSaucer() {
+  if (!idleSaucer.classList.contains("is-visible")) return;
+  moveIdleSaucer();
+  saucerWanderTimer = window.setTimeout(wanderIdleSaucer, 4500 + Math.random() * 3500);
+}
+
+function showIdleSaucer() {
+  if (reducedMotionPreference.matches) return;
+  moveIdleSaucer();
+  idleSaucer.classList.add("is-visible");
+  saucerWanderTimer = window.setTimeout(wanderIdleSaucer, 4500 + Math.random() * 3500);
+}
+
+function resetIdleSaucer() {
+  window.clearTimeout(inactivityTimer);
+  window.clearTimeout(saucerWanderTimer);
+  idleSaucer.classList.remove("is-visible");
+  if (!reducedMotionPreference.matches) {
+    inactivityTimer = window.setTimeout(showIdleSaucer, 120000);
+  }
+}
+
+for (const activityEvent of ["pointermove", "pointerdown", "touchstart", "keydown", "scroll"]) {
+  window.addEventListener(activityEvent, resetIdleSaucer, { passive: true });
+}
+window.addEventListener("resize", resetIdleSaucer, { passive: true });
+reducedMotionPreference.addEventListener("change", resetIdleSaucer);
+
+sponsorInquiryForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const message = [
+    "I am interested in advertising on ITGuruJon websites like DigitalJonMusic, or collaborating on music projects. Thanks, Jon F. Ellis",
+    "",
+    `Contact email: ${sponsorEmailInput.value.trim()}`,
+  ].join("\r\n");
+  const mailto = `mailto:jon@itgurujon.com?subject=${encodeURIComponent("Advertising with DigitalJonMusic")}&body=${encodeURIComponent(message)}`;
+  const mailtoLink = document.createElement("a");
+  mailtoLink.href = mailto;
+  mailtoLink.target = "_blank";
+  mailtoLink.rel = "noopener noreferrer";
+  document.body.append(mailtoLink);
+  mailtoLink.click();
+  mailtoLink.remove();
+  sponsorFormNote.textContent = "Your email draft is ready to review and send.";
+});
+
 function toggleShuffle() {
   shuffleMode = !shuffleMode;
   shuffleQueue = [];
@@ -473,5 +613,6 @@ seekSlider.addEventListener("change", () => {
 updateMuteState();
 updatePlaybackMode();
 updateVisualizationMode();
+resetIdleSaucer();
 window.setInterval(rotateRadioScreenImage, 13000);
 loadTracks();
