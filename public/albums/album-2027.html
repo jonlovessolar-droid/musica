@@ -68,6 +68,10 @@
       .downloads-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
       h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
       #track-count, #download-status { color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
+      .full-album-download { margin-bottom: 20px; padding: 18px 20px; border: 1px solid rgba(244, 207, 88, .66); background: linear-gradient(110deg, rgba(244, 207, 88, .1), rgba(16, 22, 27, .96)); }
+      .full-album-download p { margin: 0 0 14px; color: #d3ddda; font-size: 13px; line-height: 1.6; }
+      .full-album-download a { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 20px; background: var(--gold); color: #15140d; font: 700 12px ui-monospace, monospace; text-decoration: none; }
+      .full-album-download a:hover, .full-album-download a:focus-visible { background: #ffe487; outline: 2px solid var(--paper); outline-offset: 3px; }
       #audio-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
       #audio-list a { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); text-decoration: none; }
       #audio-list a:hover, #audio-list a:focus-visible { border-color: var(--teal); color: var(--teal); outline: none; }
@@ -138,6 +142,10 @@
           <h2 id="downloads-title">Album downloads</h2>
           <span id="track-count"></span>
         </div>
+        <div class="full-album-download" hidden>
+          <p>Click the link below to download the compressed zip file with all the current tracks on the album. Note that this file will get refreshed a few times during the year with bonus tracks! - Love, Jon</p>
+          <a href="2027-dj2point0h-jonfellis.zip" download>Download Entire Album</a>
+        </div>
         <ul id="audio-list" aria-label="Downloadable audio tracks"></ul>
         <p id="download-status" role="status" aria-live="polite">Downloads are locked until you confirm payment.</p>
       </section>
@@ -151,6 +159,7 @@
       const trackCount = document.querySelector("#track-count");
       const downloadStatus = document.querySelector("#download-status");
       const albumDownloads = document.querySelector("#album-downloads");
+      const fullAlbumDownload = document.querySelector(".full-album-download");
       const downloadGateButton = document.querySelector("#download-gate-button");
       const purchaseKeyInput = document.querySelector("#purchase-key");
       const downloadGateNote = document.querySelector("#download-gate-note");
@@ -282,6 +291,7 @@
           return;
         }
 
+        fullAlbumDownload.hidden = false;
         albumDownloads.inert = false;
         albumDownloads.removeAttribute("aria-hidden");
         albumDownloads.classList.remove("is-locked");
