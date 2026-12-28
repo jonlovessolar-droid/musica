@@ -4,10 +4,14 @@ import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAudioTracks } from "./scripts/audio-catalog.mjs";
+import { getImageFiles } from "./scripts/image-catalog.mjs";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT ?? 3000);
 const contentTypes = new Map([
+  [".avif", "image/avif"],
+  [".bmp", "image/bmp"],
+  [".gif", "image/gif"],
   [".css", "text/css; charset=utf-8"],
   [".html", "text/html; charset=utf-8"],
   [".js", "text/javascript; charset=utf-8"],
@@ -47,6 +51,24 @@ const server = createServer(async (request, response) => {
     } catch (error) {
       console.error("Unable to refresh the audio manifest:", error);
       response.writeHead(500).end("Unable to refresh the audio manifest");
+    }
+    return;
+  }
+
+  if (pathname === "/public/images/manifest.json") {
+    try {
+      const imageFiles = await getImageFiles(join(root, "public", "images"));
+      const manifest = JSON.stringify(imageFiles);
+      response.writeHead(200, {
+        "Cache-Control": "no-store",
+        "Content-Length": Buffer.byteLength(manifest),
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+      });
+      response.end(request.method === "HEAD" ? undefined : manifest);
+    } catch (error) {
+      console.error("Unable to refresh the slideshow image list:", error);
+      response.writeHead(500).end("Unable to refresh the slideshow image list");
     }
     return;
   }

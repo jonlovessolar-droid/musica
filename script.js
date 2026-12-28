@@ -33,14 +33,6 @@ const radioScreenImage = document.querySelector("#radio-screen-image");
 const waveformBars = [...document.querySelectorAll(".waveform > i")];
 const miniWaveLine = document.querySelector(".mini-wave-line");
 const playerWaveLine = document.querySelector("#player-wave-line");
-const radioScreenImages = [
-  "cowboy jon 400.png",
-  "cowboyjon-face.jpeg",
-  "me and emira.jpg",
-  "studio.jpg",
-  "thinker b and w.jpg",
-  "vegas.jpg",
-];
 let tracks = [];
 let trackButtons = [];
 let selectedTrack = -1;
@@ -52,7 +44,10 @@ let analyser;
 let frequencyData;
 let timeDomainData;
 let visualizationFrame = 0;
+let radioScreenImages = [];
+let radioScreenImageQueue = [];
 let radioScreenImageIndex = 0;
+let currentRadioScreenImage = "";
 let lastVolume = audio.volume;
 const visualizationModes = [
   { id: "bars", label: "Frequency bars" },
@@ -379,9 +374,52 @@ function stopAudioVisualization() {
   playerWaveLine.setAttribute("d", "M0 17.5 H1440");
 }
 
+function shuffleRadioScreenImageQueue() {
+  const shuffled = [...radioScreenImages];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  if (shuffled.length > 1 && shuffled[0] === currentRadioScreenImage) {
+    [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+  }
+  return shuffled;
+}
+
+async function loadRadioScreenImages() {
+  try {
+    const response = await fetch(`./public/images/manifest.json?refresh=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Image manifest request failed (${response.status})`);
+
+    const manifest = await response.json();
+    const validManifest = Array.isArray(manifest)
+      && manifest.length > 0
+      && manifest.every((filename) =>
+        typeof filename === "string"
+        && !filename.includes("/")
+        && !filename.includes("\\")
+        && /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(filename));
+    if (!validManifest) throw new Error("Image manifest has an invalid format");
+
+    radioScreenImages = manifest;
+    radioScreenImageQueue = shuffleRadioScreenImageQueue();
+    radioScreenImageIndex = 0;
+    rotateRadioScreenImage();
+  } catch (error) {
+    console.error("Unable to refresh the slideshow image list:", error);
+  }
+}
+
 function rotateRadioScreenImage() {
-  radioScreenImageIndex = (radioScreenImageIndex + 1) % radioScreenImages.length;
-  radioScreenImage.src = `./public/images/${encodeURIComponent(radioScreenImages[radioScreenImageIndex])}`;
+  if (radioScreenImages.length === 0) return;
+  if (radioScreenImageIndex >= radioScreenImageQueue.length) {
+    radioScreenImageQueue = shuffleRadioScreenImageQueue();
+    radioScreenImageIndex = 0;
+  }
+
+  currentRadioScreenImage = radioScreenImageQueue[radioScreenImageIndex];
+  radioScreenImageIndex += 1;
+  radioScreenImage.src = `./public/images/${encodeURIComponent(currentRadioScreenImage)}`;
 }
 
 function updatePlaybackMode() {
@@ -614,5 +652,6 @@ updateMuteState();
 updatePlaybackMode();
 updateVisualizationMode();
 resetIdleSaucer();
+loadRadioScreenImages();
 window.setInterval(rotateRadioScreenImage, 13000);
 loadTracks();

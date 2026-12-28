@@ -15,9 +15,10 @@ Open [http://localhost:3000](http://localhost:3000). Set `PORT` to use a differe
 ## Customize
 
 - Add or remove MP3s under `public/audio/`; the app refreshes the generated track manifest on each load and sorts the playlist by filename.
-- Add photos under `public/images/` and update `radioScreenImages` in `script.js` to include them in the radio-screen slideshow, which advances every 13 seconds. The radio screen links to https://itgurujon.com.
+- Add images under `public/images/`; the radio-screen slideshow refreshes its image list on each app load and shows every browser-supported image once in a random order before reshuffling, advancing every 13 seconds. The TIFF photo has a JPEG slideshow copy for browser support. The radio screen links to https://itgurujon.com.
 - The mute switch saves its setting in a one-year cookie for the current browser. Cookies do not sync settings across devices. The larger player includes a volume slider, next-track and shuffle controls, track metadata, and a cycling visualizer with five display modes.
 - The GitHub Pages workflow regenerates `public/audio/manifest.json` on each deployment. For other static hosts, run `node scripts/generate-audio-manifest.mjs` before publishing.
+- The GitHub Pages workflow regenerates `public/images/manifest.json` on each deployment. The local server refreshes the image list on every request; other static hosts should run `node scripts/generate-image-manifest.mjs` before publishing.
 - Add official store or streaming destinations in the Buy Links section in `index.html`.
 - Replace the sponsor placeholder in `index.html` with an ad, partner, or sponsor content.
 - The brand logo is at `public/images/digital-jon-logo.png`; the teal and gold accents are CSS custom properties in `styles.css`.

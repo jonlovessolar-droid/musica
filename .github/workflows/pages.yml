@@ -26,6 +26,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Generate audio manifest
         run: node scripts/generate-audio-manifest.mjs
+      - name: Generate slideshow image manifest
+        run: node scripts/generate-image-manifest.mjs
       - name: Bundle album downloads
         run: |
           rm -f public/albums/2027-dj2point0h-jonfellis.zip

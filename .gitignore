@@ -156,5 +156,6 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# Generated from the audio directory during deployment
+# Generated from media directories during deployment
 public/audio/manifest.json
+public/images/manifest.json
